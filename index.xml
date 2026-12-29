@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss  xmlns:atom="http://www.w3.org/2005/Atom" 
+      xmlns:media="http://search.yahoo.com/mrss/" 
+      xmlns:content="http://purl.org/rss/1.0/modules/content/" 
+      xmlns:dc="http://purl.org/dc/elements/1.1/" 
+      version="2.0">
+<channel>
+<title>Santosh Yadav</title>
+<link>https://santgiit.github.io/</link>
+<atom:link href="https://santgiit.github.io/index.xml" rel="self" type="application/rss+xml"/>
+<description>AI/ML stuffs.</description>
+<generator>quarto-1.11.10</generator>
+<lastBuildDate>Mon, 28 Dec 2026 18:30:00 GMT</lastBuildDate>
+<item>
+  <title>Post With Code</title>
+  <dc:creator>Harlow Malloc</dc:creator>
+  <link>https://santgiit.github.io/posts/post-with-code/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+
+<p>This is a post with executable code.</p>
+
+
+
+ ]]></description>
+  <category>news</category>
+  <category>code</category>
+  <category>analysis</category>
+  <guid>https://santgiit.github.io/posts/post-with-code/</guid>
+  <pubDate>Mon, 28 Dec 2026 18:30:00 GMT</pubDate>
+  <media:content url="https://santgiit.github.io/posts/post-with-code/image.jpg" medium="image" type="image/jpeg" height="96" width="144"/>
+</item>
+<item>
+  <title>Welcome To My Blog</title>
+  <dc:creator>Tristan O&#39;Malley</dc:creator>
+  <link>https://santgiit.github.io/posts/welcome/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+
+<p>This is the first post in a Quarto blog. Welcome!</p>
+<p><img src="https://santgiit.github.io/posts/welcome/thumbnail.jpg" class="img-fluid"></p>
+<p>Since this post doesn’t specify an explicit <code>image</code>, the first image in the post will be used in the listing page of posts.</p>
+
+
+
+ ]]></description>
+  <category>news</category>
+  <guid>https://santgiit.github.io/posts/welcome/</guid>
+  <pubDate>Fri, 25 Dec 2026 18:30:00 GMT</pubDate>
+</item>
+</channel>
+</rss>

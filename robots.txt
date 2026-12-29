@@ -1,0 +1,5 @@
+User-agent: GPTBot
+User-agent: CCBot
+User-agent: Google-Extended
+User-agent: anthropic-ai
+Disallow: /
