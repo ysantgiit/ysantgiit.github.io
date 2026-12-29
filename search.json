@@ -7,13 +7,6 @@
     "text": "About this blog"
   },
   {
-    "objectID": "index.html",
-    "href": "index.html",
-    "title": "test-title",
-    "section": "",
-    "text": "Optimizers in Machine Learning\n\n\n\nModel Training\n\nWeight Learning\n\n\n\n\n\n\n\n\n\n\n\nDec 29, 2026\n\n\nSantosh Yadav\n\n\n\n\n\n\n\n\n\n\n\n\nRegularization in Linear Regression: An Algebraic and Bayesian Perspective\n\n\n\nmachine-learning\n\nmathematics\n\nbayesian-inference\n\nregularization\n\n\n\n\n\n\n\n\n\n\n\nDec 29, 2026\n\n\nSantosh Yadav\n\n\n\n\n\nNo matching items"
-  },
-  {
     "objectID": "posts/optimizers-in-ml/index.html",
     "href": "posts/optimizers-in-ml/index.html",
     "title": "Optimizers in Machine Learning",
@@ -61,6 +54,13 @@
     "title": "Optimizers in Machine Learning",
     "section": "Conclusion",
     "text": "Conclusion\nThis survey traced the evolution of machine learning optimizers from gradient descent through momentum methods to modern adaptive algorithms. Each addresses limitations of predecessors, improving convergence, stability, and generalization.\nUnderstanding these foundations is crucial for selecting and tuning optimizers in practical deep learning.\n\n[[EMBEDDED_OBJECT]]"
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "test-title",
+    "section": "",
+    "text": "Optimizers in Machine Learning\n\n\n\nModel Training\n\nWeight Learning\n\n\n\n\n\n\n\n\n\n\n\nDec 29, 2026\n\n\nSantosh Yadav\n\n\n\n\n\n\n\n\n\n\n\n\nRegularization in Linear Regression: An Algebraic and Bayesian Perspective\n\n\n\nmachine-learning\n\nmathematics\n\nbayesian-inference\n\nregularization\n\n\n\n\n\n\n\n\n\n\n\nDec 29, 2026\n\n\nSantosh Yadav\n\n\n\n\n\nNo matching items"
   },
   {
     "objectID": "posts/regularization-bayesian-perspective/index.html",
