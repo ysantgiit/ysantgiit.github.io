@@ -6,10 +6,10 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="author" content="Harlow Malloc">
+<meta name="author" content="Santosh Yadav">
 <meta name="dcterms.date" content="2026-12-29">
 
-<title>Post With Code – Santosh Yadav</title>
+<title>Your Article Title Here – Santosh Yadav</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -81,6 +81,35 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -292,11 +321,10 @@ ul.task-list li input[type="checkbox"] {
 <header id="title-block-header" class="quarto-title-block default page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
     <div class="quarto-title column-body">
-      <h1 class="title">Post With Code</h1>
+      <h1 class="title">Your Article Title Here</h1>
                                 <div class="quarto-categories">
-                <div class="quarto-category">news</div>
-                <div class="quarto-category">code</div>
-                <div class="quarto-category">analysis</div>
+                <div class="quarto-category">mathematics</div>
+                <div class="quarto-category">modeling</div>
               </div>
                   </div>
   </div>
@@ -307,7 +335,7 @@ ul.task-list li input[type="checkbox"] {
       <div>
       <div class="quarto-title-meta-heading">Author</div>
       <div class="quarto-title-meta-contents">
-               <p>Harlow Malloc </p>
+               <p>Santosh Yadav </p>
             </div>
     </div>
       
@@ -325,8 +353,49 @@ ul.task-list li input[type="checkbox"] {
   </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#foundational-gradient-descent-algorithms" id="toc-foundational-gradient-descent-algorithms" class="nav-link active" data-scroll-target="#foundational-gradient-descent-algorithms">1. Foundational Gradient Descent Algorithms</a>
+  <ul class="collapse">
+  <li><a href="#mathematical-foundations" id="toc-mathematical-foundations" class="nav-link" data-scroll-target="#mathematical-foundations">Mathematical Foundations</a></li>
+  <li><a href="#batch-gradient-descent-bgd" id="toc-batch-gradient-descent-bgd" class="nav-link" data-scroll-target="#batch-gradient-descent-bgd">1.1 Batch Gradient Descent (BGD)</a></li>
+  <li><a href="#stochastic-gradient-descent-sgd" id="toc-stochastic-gradient-descent-sgd" class="nav-link" data-scroll-target="#stochastic-gradient-descent-sgd">1.2 Stochastic Gradient Descent (SGD)</a></li>
+  <li><a href="#mini-batch-gradient-descent-mbgd" id="toc-mini-batch-gradient-descent-mbgd" class="nav-link" data-scroll-target="#mini-batch-gradient-descent-mbgd">1.3 Mini-Batch Gradient Descent (MBGD)</a></li>
+  <li><a href="#summary-gradient-descent-variants" id="toc-summary-gradient-descent-variants" class="nav-link" data-scroll-target="#summary-gradient-descent-variants">Summary: Gradient Descent Variants</a></li>
+  <li><a href="#limitation-pathological-curvature" id="toc-limitation-pathological-curvature" class="nav-link" data-scroll-target="#limitation-pathological-curvature">Limitation: Pathological Curvature</a></li>
+  </ul></li>
+  <li><a href="#momentum-based-optimizers" id="toc-momentum-based-optimizers" class="nav-link" data-scroll-target="#momentum-based-optimizers">2. Momentum-Based Optimizers</a>
+  <ul class="collapse">
+  <li><a href="#classical-momentum-polyaks-heavy-ball" id="toc-classical-momentum-polyaks-heavy-ball" class="nav-link" data-scroll-target="#classical-momentum-polyaks-heavy-ball">2.1 Classical Momentum (Polyak’s Heavy Ball)</a></li>
+  <li><a href="#nesterov-accelerated-gradient-nag" id="toc-nesterov-accelerated-gradient-nag" class="nav-link" data-scroll-target="#nesterov-accelerated-gradient-nag">2.2 Nesterov Accelerated Gradient (NAG)</a></li>
+  <li><a href="#summary-momentum-vs.-nag" id="toc-summary-momentum-vs.-nag" class="nav-link" data-scroll-target="#summary-momentum-vs.-nag">Summary: Momentum vs.&nbsp;NAG</a></li>
+  <li><a href="#remaining-limitation" id="toc-remaining-limitation" class="nav-link" data-scroll-target="#remaining-limitation">Remaining Limitation</a></li>
+  </ul></li>
+  <li><a href="#adaptive-learning-rate-optimizers" id="toc-adaptive-learning-rate-optimizers" class="nav-link" data-scroll-target="#adaptive-learning-rate-optimizers">3. Adaptive Learning Rate Optimizers</a>
+  <ul class="collapse">
+  <li><a href="#mathematical-foundation-diagonal-preconditioning" id="toc-mathematical-foundation-diagonal-preconditioning" class="nav-link" data-scroll-target="#mathematical-foundation-diagonal-preconditioning">Mathematical Foundation: Diagonal Preconditioning</a></li>
+  <li><a href="#adagrad" id="toc-adagrad" class="nav-link" data-scroll-target="#adagrad">3.1 AdaGrad</a></li>
+  <li><a href="#rmsprop" id="toc-rmsprop" class="nav-link" data-scroll-target="#rmsprop">3.2 RMSprop</a></li>
+  <li><a href="#adadelta" id="toc-adadelta" class="nav-link" data-scroll-target="#adadelta">3.3 AdaDelta</a></li>
+  <li><a href="#summary-adaptive-optimizers" id="toc-summary-adaptive-optimizers" class="nav-link" data-scroll-target="#summary-adaptive-optimizers">Summary: Adaptive Optimizers</a></li>
+  <li><a href="#limitations-of-rmsprop" id="toc-limitations-of-rmsprop" class="nav-link" data-scroll-target="#limitations-of-rmsprop">Limitations of RMSprop</a></li>
+  </ul></li>
+  <li><a href="#hybrid-modern-deep-learning-optimizers" id="toc-hybrid-modern-deep-learning-optimizers" class="nav-link" data-scroll-target="#hybrid-modern-deep-learning-optimizers">4. Hybrid / Modern Deep Learning Optimizers</a>
+  <ul class="collapse">
+  <li><a href="#adam" id="toc-adam" class="nav-link" data-scroll-target="#adam">4.1 Adam</a></li>
+  <li><a href="#adamw" id="toc-adamw" class="nav-link" data-scroll-target="#adamw">4.2 AdamW</a></li>
+  <li><a href="#nadam" id="toc-nadam" class="nav-link" data-scroll-target="#nadam">4.3 Nadam</a></li>
+  <li><a href="#radam" id="toc-radam" class="nav-link" data-scroll-target="#radam">4.4 RAdam</a></li>
+  <li><a href="#lion-evolved-sign-momentum" id="toc-lion-evolved-sign-momentum" class="nav-link" data-scroll-target="#lion-evolved-sign-momentum">4.5 Lion (Evolved Sign Momentum)</a></li>
+  <li><a href="#summary-modern-hybrid-optimizers" id="toc-summary-modern-hybrid-optimizers" class="nav-link" data-scroll-target="#summary-modern-hybrid-optimizers">Summary: Modern Hybrid Optimizers</a></li>
+  </ul></li>
+  <li><a href="#limitations-and-future-directions" id="toc-limitations-and-future-directions" class="nav-link" data-scroll-target="#limitations-and-future-directions">5. Limitations and Future Directions</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">
@@ -336,9 +405,580 @@ ul.task-list li input[type="checkbox"] {
 
 
 
-<p>This is a post with executable code.</p>
+<p><span class="math display">\[
+\newcommand{\argmin}{\operatorname*{arg\,min}}
+\]</span></p>
+<section id="foundational-gradient-descent-algorithms" class="level2">
+<h2 class="anchored" data-anchor-id="foundational-gradient-descent-algorithms">1. Foundational Gradient Descent Algorithms</h2>
+<p>Update algorithms (optimizers) adjust model parameters to minimize a loss function. They differ mainly by how much data is used per update:</p>
+<ul>
+<li><strong>Batch Gradient Descent (BGD):</strong> Uses the entire dataset per update; stable but costly.</li>
+<li><strong>Stochastic Gradient Descent (SGD):</strong> Updates per single example; noisy but fast.</li>
+<li><strong>Mini-Batch Gradient Descent:</strong> Updates per small batch; balances efficiency and stability.</li>
+</ul>
+<section id="mathematical-foundations" class="level3">
+<h3 class="anchored" data-anchor-id="mathematical-foundations">Mathematical Foundations</h3>
+<p>Given dataset <span class="math inline">\(\mathcal{D} = \{(x^{(1)}, y^{(1)}), \dots, (x^{(N)}, y^{(N)})\}\)</span> with <span class="math inline">\(N\)</span> samples, find parameters <span class="math inline">\(\theta^* \in \mathbb{R}^d\)</span> minimizing empirical risk:</p>
+<p><span class="math display">\[
+J(\theta) = \frac{1}{N} \sum_{i=1}^N L\big(f(x^{(i)}; \theta), y^{(i)}\big) = \frac{1}{N} \sum_{i=1}^N J_i(\theta)
+\]</span></p>
+<p>where</p>
+<ul>
+<li><span class="math inline">\(\theta \in \mathbb{R}^d\)</span> are trainable parameters,</li>
+<li><span class="math inline">\(J_i(\theta)\)</span> is loss on sample <span class="math inline">\(i\)</span>,</li>
+<li><span class="math inline">\(\nabla_\theta J(\theta) = \left[\frac{\partial J}{\partial \theta_1}, \dots, \frac{\partial J}{\partial \theta_d}\right]^T\)</span> is the gradient.</li>
+</ul>
+<section id="intuition-via-first-order-taylor-expansion" class="level4">
+<h4 class="anchored" data-anchor-id="intuition-via-first-order-taylor-expansion">Intuition via First-Order Taylor Expansion</h4>
+<p>For small step <span class="math inline">\(\Delta \theta\)</span> from <span class="math inline">\(\theta_t\)</span>:</p>
+<p><span class="math display">\[
+J(\theta_t + \Delta \theta) \approx J(\theta_t) + \nabla_\theta J(\theta_t)^T \Delta \theta
+\]</span></p>
+<p>To reduce <span class="math inline">\(J\)</span>, choose <span class="math inline">\(\Delta \theta\)</span> so that <span class="math inline">\(\nabla_\theta J(\theta_t)^T \Delta \theta &lt; 0\)</span>. The optimal descent step is</p>
+<p><span class="math display">\[
+\Delta \theta = -\eta \nabla_\theta J(\theta_t)
+\]</span></p>
+<p>with learning rate <span class="math inline">\(\eta &gt; 0\)</span>, yielding update</p>
+<p><span class="math display">\[
+\theta_{t+1} = \theta_t - \eta \nabla_\theta J(\theta_t)
+\]</span></p>
+<hr>
+</section>
+</section>
+<section id="batch-gradient-descent-bgd" class="level3">
+<h3 class="anchored" data-anchor-id="batch-gradient-descent-bgd">1.1 Batch Gradient Descent (BGD)</h3>
+<p>Update:</p>
+<p><span class="math display">\[
+\theta_{t+1} = \theta_t - \frac{\eta}{N} \sum_{i=1}^N \nabla_\theta J_i(\theta_t)
+\]</span></p>
+<p>Properties:</p>
+<ul>
+<li>Zero gradient variance (exact gradient).</li>
+<li>Convergence:
+<ul>
+<li>Sublinear <span class="math inline">\(\mathcal{O}(1/k)\)</span> for convex, <span class="math inline">\(L\)</span>-smooth functions.</li>
+<li>Linear for <span class="math inline">\(\mu\)</span>-strongly convex:</li>
+</ul></li>
+</ul>
+<p><span class="math display">\[
+J(\theta_k) - J(\theta^*) \le \left(1 - \frac{\mu}{L}\right)^k \big(J(\theta_0) - J(\theta^*)\big)
+\]</span></p>
+<p>where condition number <span class="math inline">\(\kappa = \frac{L}{\mu}\)</span>.</p>
+<ul>
+<li>Computational cost: <span class="math inline">\(\mathcal{O}(N \cdot d)\)</span> per update; impractical for large <span class="math inline">\(N\)</span>.</li>
+</ul>
+<hr>
+</section>
+<section id="stochastic-gradient-descent-sgd" class="level3">
+<h3 class="anchored" data-anchor-id="stochastic-gradient-descent-sgd">1.2 Stochastic Gradient Descent (SGD)</h3>
+<p>At step <span class="math inline">\(t\)</span>, sample <span class="math inline">\(i_t \sim \text{Uniform}\{1,\dots,N\}\)</span>, update:</p>
+<p><span class="math display">\[
+\theta_{t+1} = \theta_t - \eta_t \nabla_\theta J_{i_t}(\theta_t)
+\]</span></p>
+<p>Properties:</p>
+<ul>
+<li>Unbiased gradient estimator:</li>
+</ul>
+<p><span class="math display">\[
+\mathbb{E}_{i_t}[\nabla_\theta J_{i_t}(\theta_t)] = \nabla_\theta J(\theta_t)
+\]</span></p>
+<ul>
+<li>High variance causes oscillations around <span class="math inline">\(\theta^*\)</span> if <span class="math inline">\(\eta\)</span> fixed.</li>
+<li>Converges almost surely if learning rates satisfy Robbins-Monro:</li>
+</ul>
+<p><span class="math display">\[
+\sum_{t=1}^\infty \eta_t = \infty, \quad \sum_{t=1}^\infty \eta_t^2 &lt; \infty
+\]</span></p>
+<ul>
+<li>Gradient noise helps escape saddle points and sharp minima.</li>
+</ul>
+<hr>
+</section>
+<section id="mini-batch-gradient-descent-mbgd" class="level3">
+<h3 class="anchored" data-anchor-id="mini-batch-gradient-descent-mbgd">1.3 Mini-Batch Gradient Descent (MBGD)</h3>
+<p>For mini-batch <span class="math inline">\(\mathcal{B}_t\)</span> of size <span class="math inline">\(B\)</span>:</p>
+<p><span class="math display">\[
+\theta_{t+1} = \theta_t - \frac{\eta}{B} \sum_{i \in \mathcal{B}_t} \nabla_\theta J_i(\theta_t)
+\]</span></p>
+<p>Properties:</p>
+<ul>
+<li>Variance reduced by factor <span class="math inline">\(B\)</span>:</li>
+</ul>
+<p><span class="math display">\[
+\text{Cov}\left(\frac{1}{B} \sum_{i \in \mathcal{B}_t} \nabla_\theta J_i(\theta_t)\right) = \frac{1}{B} \Sigma
+\]</span></p>
+<ul>
+<li>Linear scaling: increasing batch size <span class="math inline">\(k\)</span>-fold allows <span class="math inline">\(\eta \to k \eta\)</span>.</li>
+<li>Enables hardware vectorization.</li>
+</ul>
+<hr>
+</section>
+<section id="summary-gradient-descent-variants" class="level3">
+<h3 class="anchored" data-anchor-id="summary-gradient-descent-variants">Summary: Gradient Descent Variants</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 29%">
+<col style="width: 27%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Property</th>
+<th>Batch GD</th>
+<th>Stochastic GD (SGD)</th>
+<th>Mini-Batch GD</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Update Equation</td>
+<td><span class="math inline">\(\theta - \frac{\eta}{N} \sum_{i=1}^N \nabla J_i(\theta)\)</span></td>
+<td><span class="math inline">\(\theta - \eta \nabla J_{i_t}(\theta)\)</span></td>
+<td><span class="math inline">\(\theta - \frac{\eta}{B} \sum_{i \in \mathcal{B}_t} \nabla J_i(\theta)\)</span></td>
+</tr>
+<tr class="even">
+<td>Updates per Epoch</td>
+<td>1</td>
+<td><span class="math inline">\(N\)</span></td>
+<td><span class="math inline">\(\lceil N/B \rceil\)</span></td>
+</tr>
+<tr class="odd">
+<td>Gradient Variance</td>
+<td>0 (Exact)</td>
+<td><span class="math inline">\(\Sigma\)</span> (Maximum)</td>
+<td><span class="math inline">\(\frac{1}{B} \Sigma\)</span> (Tunable)</td>
+</tr>
+<tr class="even">
+<td>Computation per Step</td>
+<td><span class="math inline">\(\mathcal{O}(N \cdot d)\)</span></td>
+<td><span class="math inline">\(\mathcal{O}(d)\)</span></td>
+<td><span class="math inline">\(\mathcal{O}(B \cdot d)\)</span></td>
+</tr>
+<tr class="odd">
+<td>Asymptotic Behavior</td>
+<td>Converges to exact <span class="math inline">\(\theta^*\)</span></td>
+<td>Oscillates in <span class="math inline">\(\mathcal{O}(\eta \sigma^2)\)</span> ball</td>
+<td>Oscillates in <span class="math inline">\(\mathcal{O}(\frac{\eta}{B} \sigma^2)\)</span> ball</td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+<section id="limitation-pathological-curvature" class="level3">
+<h3 class="anchored" data-anchor-id="limitation-pathological-curvature">Limitation: Pathological Curvature</h3>
+<p>Applying scalar <span class="math inline">\(\eta\)</span> to all coordinates causes overshooting in steep directions or slow progress in flat directions. This motivates <strong>Momentum-Based Optimizers</strong>.</p>
+<hr>
+</section>
+</section>
+<section id="momentum-based-optimizers" class="level2">
+<h2 class="anchored" data-anchor-id="momentum-based-optimizers">2. Momentum-Based Optimizers</h2>
+<p>Momentum accumulates gradients in a velocity vector <span class="math inline">\(v_t\)</span>, smoothing updates and accelerating convergence in ill-conditioned landscapes.</p>
+<p>Near local minimum <span class="math inline">\(\theta^*\)</span>, second-order Taylor expansion:</p>
+<p><span class="math display">\[
+J(\theta) \approx J(\theta^*) + \frac{1}{2} (\theta - \theta^*)^T H (\theta - \theta^*)
+\]</span></p>
+<p>with Hessian <span class="math inline">\(H = \nabla^2 J(\theta^*)\)</span> having eigenvalues <span class="math inline">\(0 &lt; \mu = \lambda_1 \le \dots \le \lambda_d = L\)</span> and condition number <span class="math inline">\(\kappa = \frac{L}{\mu} \gg 1\)</span>.</p>
+<hr>
+<section id="classical-momentum-polyaks-heavy-ball" class="level3">
+<h3 class="anchored" data-anchor-id="classical-momentum-polyaks-heavy-ball">2.1 Classical Momentum (Polyak’s Heavy Ball)</h3>
+<p>Updates:</p>
+<p><span class="math display">\[
+\begin{aligned}
+v_t &amp;= \beta v_{t-1} + \nabla_\theta J(\theta_{t-1}) \\
+\theta_t &amp;= \theta_{t-1} - \eta v_t
+\end{aligned}
+\]</span></p>
+<p>with momentum <span class="math inline">\(\beta \in [0,1)\)</span>, typically <span class="math inline">\(0.9\)</span>.</p>
+<p>Interpretation:</p>
+<p><span class="math display">\[
+v_t = \sum_{k=0}^{t-1} \beta^k \nabla_\theta J(\theta_{t-1-k})
+\]</span></p>
+<p>Amplifies step size along shallow directions by factor <span class="math inline">\(\frac{1}{1-\beta}\)</span> and damps oscillations along oscillating directions.</p>
+<p>Optimal parameters:</p>
+<p><span class="math display">\[
+\eta^* = \frac{4}{(\sqrt{L} + \sqrt{\mu})^2}, \quad \beta^* = \left(\frac{\sqrt{L} - \sqrt{\mu}}{\sqrt{L} + \sqrt{\mu}}\right)^2 = \left(\frac{\sqrt{\kappa} - 1}{\sqrt{\kappa} + 1}\right)^2
+\]</span></p>
+<p>Convergence rate:</p>
+<p><span class="math display">\[
+\|\theta_k - \theta^*\| = \mathcal{O}\left(\left(\frac{\sqrt{\kappa} - 1}{\sqrt{\kappa} + 1}\right)^k\right)
+\]</span></p>
+<p>improving over BGD’s <span class="math inline">\(\left(\frac{\kappa - 1}{\kappa + 1}\right)^k\)</span>.</p>
+<hr>
+</section>
+<section id="nesterov-accelerated-gradient-nag" class="level3">
+<h3 class="anchored" data-anchor-id="nesterov-accelerated-gradient-nag">2.2 Nesterov Accelerated Gradient (NAG)</h3>
+<p>Motivation: Classical momentum uses gradient at current position, ignoring momentum’s upcoming step.</p>
+<p>Updates:</p>
+<p><span class="math display">\[
+\begin{aligned}
+v_t &amp;= \beta v_{t-1} + \nabla_\theta J(\theta_{t-1} - \eta \beta v_{t-1}) \\
+\theta_t &amp;= \theta_{t-1} - \eta v_t
+\end{aligned}
+\]</span></p>
+<p>This “look-ahead” gradient anticipates the next position, reducing overshoot.</p>
+<p>Taylor expansion:</p>
+<p><span class="math display">\[
+\nabla_\theta J(\theta_{t-1} - \eta \beta v_{t-1}) \approx \nabla_\theta J(\theta_{t-1}) - \eta \beta H(\theta_{t-1}) v_{t-1}
+\]</span></p>
+<p>introducing Hessian-vector damping.</p>
+<p>Optimal convergence for smooth convex functions:</p>
+<p><span class="math display">\[
+J(\theta_k) - J(\theta^*) \le \frac{2L \|\theta_0 - \theta^*\|^2}{(k+1)^2} = \mathcal{O}\left(\frac{1}{k^2}\right)
+\]</span></p>
+<hr>
+</section>
+<section id="summary-momentum-vs.-nag" class="level3">
+<h3 class="anchored" data-anchor-id="summary-momentum-vs.-nag">Summary: Momentum vs.&nbsp;NAG</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 26%">
+<col style="width: 32%">
+<col style="width: 40%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Attribute</th>
+<th>Classical Momentum</th>
+<th>Nesterov Accelerated Gradient (NAG)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Velocity update</td>
+<td><span class="math inline">\(v_t = \beta v_{t-1} + \nabla J(\theta_{t-1})\)</span></td>
+<td><span class="math inline">\(v_t = \beta v_{t-1} + \nabla J(\theta_{t-1} - \eta \beta v_{t-1})\)</span></td>
+</tr>
+<tr class="even">
+<td>Gradient evaluation</td>
+<td>At current position <span class="math inline">\(\theta_{t-1}\)</span></td>
+<td>At look-ahead position <span class="math inline">\(\theta_{t-1} - \eta \beta v_{t-1}\)</span></td>
+</tr>
+<tr class="odd">
+<td>Implicit curvature term</td>
+<td>None</td>
+<td><span class="math inline">\(+\eta^2 \beta H(\theta_{t-1}) v_{t-1}\)</span> (Hessian damping)</td>
+</tr>
+<tr class="even">
+<td>Convex rate (<span class="math inline">\(\mu=0\)</span>)</td>
+<td><span class="math inline">\(\mathcal{O}(1/k)\)</span> (may oscillate)</td>
+<td><span class="math inline">\(\mathcal{O}(1/k^2)\)</span> (optimal)</td>
+</tr>
+<tr class="odd">
+<td>Strongly convex rate (<span class="math inline">\(\mu&gt;0\)</span>)</td>
+<td><span class="math inline">\(\mathcal{O}\left(\left(\frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}\right)^k\right)\)</span></td>
+<td><span class="math inline">\(\mathcal{O}\left(\left(1 - \frac{1}{\sqrt{\kappa}}\right)^k\right)\)</span></td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+<section id="remaining-limitation" class="level3">
+<h3 class="anchored" data-anchor-id="remaining-limitation">Remaining Limitation</h3>
+<p>Both use scalar <span class="math inline">\(\eta\)</span> uniformly, limiting performance in heterogeneous parameter spaces. This motivates <strong>Adaptive Learning Rate Optimizers</strong>.</p>
+<hr>
+</section>
+</section>
+<section id="adaptive-learning-rate-optimizers" class="level2">
+<h2 class="anchored" data-anchor-id="adaptive-learning-rate-optimizers">3. Adaptive Learning Rate Optimizers</h2>
+<p>Adaptive optimizers replace scalar <span class="math inline">\(\eta\)</span> with diagonal preconditioning matrix <span class="math inline">\(P_t\)</span>, assigning each parameter its own step size based on gradient history.</p>
+<hr>
+<section id="mathematical-foundation-diagonal-preconditioning" class="level3">
+<h3 class="anchored" data-anchor-id="mathematical-foundation-diagonal-preconditioning">Mathematical Foundation: Diagonal Preconditioning</h3>
+<p>General preconditioned gradient descent solves:</p>
+<p><span class="math display">\[
+\theta_{t+1} = \argmin_\theta \left\{ J(\theta_t) + g_t^T (\theta - \theta_t) + \frac{1}{2\eta} (\theta - \theta_t)^T A_t (\theta - \theta_t) \right\}
+\]</span></p>
+<p>with <span class="math inline">\(g_t = \nabla_\theta J(\theta_t)\)</span> and positive definite <span class="math inline">\(A_t\)</span>.</p>
+<p>Setting gradient zero:</p>
+<p><span class="math display">\[
+\theta_{t+1} = \theta_t - \eta A_t^{-1} g_t
+\]</span></p>
+<p>Newton’s method uses <span class="math inline">\(A_t = H_t = \nabla^2 J(\theta_t)\)</span>, but inverting <span class="math inline">\(H_t\)</span> costs <span class="math inline">\(\mathcal{O}(d^3)\)</span>.</p>
+<p>Adaptive methods approximate <span class="math inline">\(A_t^{-1}\)</span> using diagonal elements of empirical Fisher matrix <span class="math inline">\(F_t = \mathbb{E}[g_t g_t^T]\)</span>:</p>
+<p><span class="math display">\[
+A_t = \text{diag}(G_t)^{1/2} + \epsilon I \implies \theta_{t+1,i} = \theta_{t,i} - \frac{\eta}{\sqrt{G_{t,i} + \epsilon}} g_{t,i}
+\]</span></p>
+<p>with <span class="math inline">\(\epsilon &gt; 0\)</span> for stability.</p>
+<hr>
+</section>
+<section id="adagrad" class="level3">
+<h3 class="anchored" data-anchor-id="adagrad">3.1 AdaGrad</h3>
+<p>Equations:</p>
+<p><span class="math display">\[
+\begin{aligned}
+G_t &amp;= G_{t-1} + g_t \odot g_t = \sum_{\tau=1}^t g_\tau \odot g_\tau \\
+\theta_{t+1} &amp;= \theta_t - \frac{\eta}{\sqrt{G_t + \epsilon}} \odot g_t
+\end{aligned}
+\]</span></p>
+<p>Properties:</p>
+<ul>
+<li>Accumulates squared gradients.</li>
+<li>Good for sparse data.</li>
+<li>Limitation: <span class="math inline">\(G_t\)</span> grows unbounded, causing learning rates to vanish:</li>
+</ul>
+<p><span class="math display">\[
+\lim_{t \to \infty} \frac{\eta}{\sqrt{G_{t,i} + \epsilon}} = 0
+\]</span></p>
+<hr>
+</section>
+<section id="rmsprop" class="level3">
+<h3 class="anchored" data-anchor-id="rmsprop">3.2 RMSprop</h3>
+<p>With decay <span class="math inline">\(\rho \in [0,1)\)</span> (e.g., 0.9):</p>
+<p><span class="math display">\[
+\begin{aligned}
+v_t &amp;= \rho v_{t-1} + (1 - \rho) (g_t \odot g_t) \\
+\theta_{t+1} &amp;= \theta_t - \frac{\eta}{\sqrt{v_t + \epsilon}} \odot g_t
+\end{aligned}
+\]</span></p>
+<p>Properties:</p>
+<ul>
+<li>Uses exponential moving average instead of sum.</li>
+<li>Prevents learning rate decay to zero.</li>
+<li>Effective window size <span class="math inline">\(\approx \frac{1}{1-\rho}\)</span>.</li>
+<li>Scale-invariant to loss rescaling.</li>
+</ul>
+<hr>
+</section>
+<section id="adadelta" class="level3">
+<h3 class="anchored" data-anchor-id="adadelta">3.3 AdaDelta</h3>
+<p>Addresses AdaGrad’s decay and unit inconsistency.</p>
+<p>Units:</p>
+<ul>
+<li><span class="math inline">\([g_t] = 1/[\theta]\)</span>.</li>
+<li>SGD and RMSprop updates mismatch units.</li>
+<li>Newton’s method update units match <span class="math inline">\([\theta]\)</span>.</li>
+</ul>
+<p>Equations:</p>
+<p><span class="math display">\[
+\begin{aligned}
+E[g^2]_t &amp;= \rho E[g^2]_{t-1} + (1 - \rho) (g_t \odot g_t) \\
+\text{RMS}[g]_t &amp;= \sqrt{E[g^2]_t + \epsilon} \\
+\Delta \theta_t &amp;= - \frac{\text{RMS}[\Delta \theta]_{t-1}}{\text{RMS}[g]_t} \odot g_t \\
+E[\Delta \theta^2]_t &amp;= \rho E[\Delta \theta^2]_{t-1} + (1 - \rho)(\Delta \theta_t \odot \Delta \theta_t) \\
+\text{RMS}[\Delta \theta]_t &amp;= \sqrt{E[\Delta \theta^2]_t + \epsilon} \\
+\theta_{t+1} &amp;= \theta_t + \Delta \theta_t
+\end{aligned}
+\]</span></p>
+<p>Properties:</p>
+<ul>
+<li>Restores unit consistency.</li>
+<li>Removes need for initial learning rate <span class="math inline">\(\eta\)</span> (often included).</li>
+<li>Approximates diagonal Hessian inverse.</li>
+</ul>
+<hr>
+</section>
+<section id="summary-adaptive-optimizers" class="level3">
+<h3 class="anchored" data-anchor-id="summary-adaptive-optimizers">Summary: Adaptive Optimizers</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 29%">
+<col style="width: 27%">
+<col style="width: 26%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Property</th>
+<th>AdaGrad</th>
+<th>RMSprop</th>
+<th>AdaDelta</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Second-moment accumulator</td>
+<td><span class="math inline">\(G_t = G_{t-1} + g_t^2\)</span></td>
+<td><span class="math inline">\(v_t = \rho v_{t-1} + (1-\rho) g_t^2\)</span></td>
+<td><span class="math inline">\(E[g^2]_t = \rho E[g^2]_{t-1} + (1-\rho) g_t^2\)</span></td>
+</tr>
+<tr class="even">
+<td>Parameter update</td>
+<td><span class="math inline">\(-\frac{\eta}{\sqrt{G_t + \epsilon}} g_t\)</span></td>
+<td><span class="math inline">\(-\frac{\eta}{\sqrt{v_t + \epsilon}} g_t\)</span></td>
+<td><span class="math inline">\(-\frac{\text{RMS}[\Delta \theta]_{t-1}}{\text{RMS}[g]_t} g_t\)</span></td>
+</tr>
+<tr class="odd">
+<td>Memory horizon</td>
+<td>Infinite</td>
+<td>Exponential (<span class="math inline">\(\approx \frac{1}{1-\rho}\)</span>)</td>
+<td>Exponential (<span class="math inline">\(\approx \frac{1}{1-\rho}\)</span>)</td>
+</tr>
+<tr class="even">
+<td>Physical units match <span class="math inline">\([\theta]\)</span>?</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<td>Primary limitation</td>
+<td>Learning rate vanishes</td>
+<td>Initialization bias; no momentum</td>
+<td>Often slow late-stage fine-tuning</td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+<section id="limitations-of-rmsprop" class="level3">
+<h3 class="anchored" data-anchor-id="limitations-of-rmsprop">Limitations of RMSprop</h3>
+<ul>
+<li>Zero-initialization bias causes initial step spikes.</li>
+<li>Lacks first-moment momentum smoothing.</li>
+</ul>
+<p>Motivates <strong>Hybrid / Modern Deep Learning Optimizers</strong>.</p>
+<hr>
+</section>
+</section>
+<section id="hybrid-modern-deep-learning-optimizers" class="level2">
+<h2 class="anchored" data-anchor-id="hybrid-modern-deep-learning-optimizers">4. Hybrid / Modern Deep Learning Optimizers</h2>
+<p>Combine momentum with adaptive per-parameter scaling, correcting biases and improving convergence.</p>
+<hr>
+<section id="adam" class="level3">
+<h3 class="anchored" data-anchor-id="adam">4.1 Adam</h3>
+<p>Kingma and Ba (2015).</p>
+<p>Equations:</p>
+<p><span class="math display">\[
+\begin{aligned}
+m_t &amp;= \beta_1 m_{t-1} + (1 - \beta_1) g_t \\
+v_t &amp;= \beta_2 v_{t-1} + (1 - \beta_2) (g_t \odot g_t) \\
+\hat{m}_t &amp;= \frac{m_t}{1 - \beta_1^t}, \quad \hat{v}_t = \frac{v_t}{1 - \beta_2^t} \\
+\theta_t &amp;= \theta_{t-1} - \eta \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon}
+\end{aligned}
+\]</span></p>
+<p>Combines momentum and RMSprop with bias correction.</p>
+<hr>
+</section>
+<section id="adamw" class="level3">
+<h3 class="anchored" data-anchor-id="adamw">4.2 AdamW</h3>
+<p>Loshchilov and Hutter (2019).</p>
+<p>Problem: Adam couples weight decay with adaptive scaling, causing inconsistent regularization.</p>
+<p>Update:</p>
+<p><span class="math display">\[
+\theta_t = (1 - \eta \lambda) \theta_{t-1} - \eta \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon}
+\]</span></p>
+<p>Decouples weight decay from gradient scaling, improving generalization.</p>
+<hr>
+</section>
+<section id="nadam" class="level3">
+<h3 class="anchored" data-anchor-id="nadam">4.3 Nadam</h3>
+<p>Dozat (2016).</p>
+<p>Update:</p>
+<p><span class="math display">\[
+\theta_t = \theta_{t-1} - \frac{\eta}{\sqrt{\hat{v}_t} + \epsilon} \left( \beta_1 \hat{m}_t + \frac{1 - \beta_1}{1 - \beta_1^t} g_t \right)
+\]</span></p>
+<p>Incorporates Nesterov look-ahead into Adam.</p>
+<hr>
+</section>
+<section id="radam" class="level3">
+<h3 class="anchored" data-anchor-id="radam">4.4 RAdam</h3>
+<p>Liu et al.&nbsp;(2020).</p>
+<p>Addresses Adam’s early training instability from infinite variance of adaptive rates.</p>
+<p>Define:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\rho_\infty &amp;= \frac{2}{1 - \beta_2} - 1, \quad \rho_t = \rho_\infty - \frac{2 t \beta_2^t}{1 - \beta_2^t} \\
+r_t &amp;= \sqrt{ \frac{(\rho_t - 4)(\rho_t - 2) \rho_\infty}{(\rho_\infty - 4)(\rho_\infty - 2) \rho_t} } \quad \text{for } \rho_t &gt; 4
+\end{aligned}
+\]</span></p>
+<p>Update:</p>
+<p><span class="math display">\[
+\theta_t = \begin{cases}
+\theta_{t-1} - \eta r_t \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon}, &amp; \rho_t &gt; 4 \\
+\theta_{t-1} - \eta \hat{m}_t, &amp; \text{otherwise}
+\end{cases}
+\]</span></p>
+<p>Automatically implements warm-up without manual scheduling.</p>
+<hr>
+</section>
+<section id="lion-evolved-sign-momentum" class="level3">
+<h3 class="anchored" data-anchor-id="lion-evolved-sign-momentum">4.5 Lion (Evolved Sign Momentum)</h3>
+<p>Chen et al.&nbsp;(2023).</p>
+<p>Updates:</p>
+<p><span class="math display">\[
+\begin{aligned}
+c_t &amp;= \beta_1 m_{t-1} + (1 - \beta_1) g_t \\
+\theta_t &amp;= \theta_{t-1} - \eta \big( \text{sign}(c_t) + \lambda \theta_{t-1} \big) \\
+m_t &amp;= \beta_2 m_{t-1} + (1 - \beta_2) g_t
+\end{aligned}
+\]</span></p>
+<p>Properties:</p>
+<ul>
+<li>Uses sign of momentum update, not magnitude.</li>
+<li>Saves memory (one buffer).</li>
+<li>Requires smaller learning rates and larger weight decay than Adam.</li>
+<li>Often outperforms AdamW on large vision and language tasks.</li>
+</ul>
+<hr>
+</section>
+<section id="summary-modern-hybrid-optimizers" class="level3">
+<h3 class="anchored" data-anchor-id="summary-modern-hybrid-optimizers">Summary: Modern Hybrid Optimizers</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 17%">
+<col style="width: 29%">
+<col style="width: 24%">
+<col style="width: 29%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Optimizer</th>
+<th>Core Update Rule</th>
+<th>State Buffers</th>
+<th>Key Contribution</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Adam</td>
+<td><span class="math inline">\(\theta_t = \theta_{t-1} - \eta \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon}\)</span></td>
+<td>2 (<span class="math inline">\(m_t, v_t\)</span>)</td>
+<td>Combines momentum and RMSprop with bias correction</td>
+</tr>
+<tr class="even">
+<td>AdamW</td>
+<td><span class="math inline">\(\theta_t = (1 - \eta \lambda) \theta_{t-1} - \eta \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon}\)</span></td>
+<td>2</td>
+<td>Decouples weight decay from adaptive scaling</td>
+</tr>
+<tr class="odd">
+<td>Nadam</td>
+<td><span class="math inline">\(\theta_t = \theta_{t-1} - \frac{\eta}{\sqrt{\hat{v}_t} + \epsilon} \left( \beta_1 \hat{m}_t + \frac{1 - \beta_1}{1 - \beta_1^t} g_t \right)\)</span></td>
+<td>2</td>
+<td>Integrates Nesterov look-ahead into Adam</td>
+</tr>
+<tr class="even">
+<td>RAdam</td>
+<td><span class="math inline">\(\theta_t = \theta_{t-1} - \eta r_t \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon}\)</span> (if <span class="math inline">\(\rho_t &gt; 4\)</span>)</td>
+<td>2</td>
+<td>Rectifies early-stage variance of adaptive learning rate</td>
+</tr>
+<tr class="odd">
+<td>Lion</td>
+<td><span class="math inline">\(\theta_t = \theta_{t-1} - \eta (\text{sign}(\beta_1 m_{t-1} + (1-\beta_1) g_t) + \lambda \theta_{t-1})\)</span></td>
+<td>1</td>
+<td>Uses sign-based momentum; halves memory usage</td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+</section>
+<section id="limitations-and-future-directions" class="level2">
+<h2 class="anchored" data-anchor-id="limitations-and-future-directions">5. Limitations and Future Directions</h2>
+<p>All adaptive optimizers use <strong>diagonal preconditioning</strong>, ignoring off-diagonal Hessian terms <span class="math inline">\(H_{ij} = \frac{\partial^2 J}{\partial \theta_i \partial \theta_j}\)</span> arising from correlated features or activations.</p>
+<p>Capturing these interactions remains an open challenge for scalable second-order optimization in deep learning.</p>
+<hr>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>This survey traced the evolution of machine learning optimizers from gradient descent through momentum methods to modern adaptive algorithms. Each addresses limitations of predecessors, improving convergence, stability, and generalization.</p>
+<p>Understanding these foundations is crucial for selecting and tuning optimizers in practical deep learning.</p>
+<hr>
+<p>[[EMBEDDED_OBJECT]]</p>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

@@ -12,9 +12,9 @@
 <generator>quarto-1.11.10</generator>
 <lastBuildDate>Mon, 28 Dec 2026 18:30:00 GMT</lastBuildDate>
 <item>
-  <title>Post With Code</title>
-  <dc:creator>Harlow Malloc</dc:creator>
-  <link>https://santgiit.github.io/posts/post-with-code/</link>
+  <title>Your Article Title Here</title>
+  <dc:creator>Santosh Yadav</dc:creator>
+  <link>https://santgiit.github.io/posts/optimizers-in-ml/</link>
   <description><![CDATA[ 
 
 
@@ -22,39 +22,486 @@
 
 
 
-<p>This is a post with executable code.</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cnewcommand%7B%5Cargmin%7D%7B%5Coperatorname*%7Barg%5C,min%7D%7D%0A"></p>
+<section id="foundational-gradient-descent-algorithms" class="level2">
+<h2 class="anchored" data-anchor-id="foundational-gradient-descent-algorithms">1. Foundational Gradient Descent Algorithms</h2>
+<p>Update algorithms (optimizers) adjust model parameters to minimize a loss function. They differ mainly by how much data is used per update:</p>
+<ul>
+<li><strong>Batch Gradient Descent (BGD):</strong> Uses the entire dataset per update; stable but costly.</li>
+<li><strong>Stochastic Gradient Descent (SGD):</strong> Updates per single example; noisy but fast.</li>
+<li><strong>Mini-Batch Gradient Descent:</strong> Updates per small batch; balances efficiency and stability.</li>
+</ul>
+<section id="mathematical-foundations" class="level3">
+<h3 class="anchored" data-anchor-id="mathematical-foundations">Mathematical Foundations</h3>
+<p>Given dataset <img src="https://latex.codecogs.com/png.latex?%5Cmathcal%7BD%7D%20=%20%5C%7B(x%5E%7B(1)%7D,%20y%5E%7B(1)%7D),%20%5Cdots,%20(x%5E%7B(N)%7D,%20y%5E%7B(N)%7D)%5C%7D"> with <img src="https://latex.codecogs.com/png.latex?N"> samples, find parameters <img src="https://latex.codecogs.com/png.latex?%5Ctheta%5E*%20%5Cin%20%5Cmathbb%7BR%7D%5Ed"> minimizing empirical risk:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AJ(%5Ctheta)%20=%20%5Cfrac%7B1%7D%7BN%7D%20%5Csum_%7Bi=1%7D%5EN%20L%5Cbig(f(x%5E%7B(i)%7D;%20%5Ctheta),%20y%5E%7B(i)%7D%5Cbig)%20=%20%5Cfrac%7B1%7D%7BN%7D%20%5Csum_%7Bi=1%7D%5EN%20J_i(%5Ctheta)%0A"></p>
+<p>where</p>
+<ul>
+<li><img src="https://latex.codecogs.com/png.latex?%5Ctheta%20%5Cin%20%5Cmathbb%7BR%7D%5Ed"> are trainable parameters,</li>
+<li><img src="https://latex.codecogs.com/png.latex?J_i(%5Ctheta)"> is loss on sample <img src="https://latex.codecogs.com/png.latex?i">,</li>
+<li><img src="https://latex.codecogs.com/png.latex?%5Cnabla_%5Ctheta%20J(%5Ctheta)%20=%20%5Cleft%5B%5Cfrac%7B%5Cpartial%20J%7D%7B%5Cpartial%20%5Ctheta_1%7D,%20%5Cdots,%20%5Cfrac%7B%5Cpartial%20J%7D%7B%5Cpartial%20%5Ctheta_d%7D%5Cright%5D%5ET"> is the gradient.</li>
+</ul>
+<section id="intuition-via-first-order-taylor-expansion" class="level4">
+<h4 class="anchored" data-anchor-id="intuition-via-first-order-taylor-expansion">Intuition via First-Order Taylor Expansion</h4>
+<p>For small step <img src="https://latex.codecogs.com/png.latex?%5CDelta%20%5Ctheta"> from <img src="https://latex.codecogs.com/png.latex?%5Ctheta_t">:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AJ(%5Ctheta_t%20+%20%5CDelta%20%5Ctheta)%20%5Capprox%20J(%5Ctheta_t)%20+%20%5Cnabla_%5Ctheta%20J(%5Ctheta_t)%5ET%20%5CDelta%20%5Ctheta%0A"></p>
+<p>To reduce <img src="https://latex.codecogs.com/png.latex?J">, choose <img src="https://latex.codecogs.com/png.latex?%5CDelta%20%5Ctheta"> so that <img src="https://latex.codecogs.com/png.latex?%5Cnabla_%5Ctheta%20J(%5Ctheta_t)%5ET%20%5CDelta%20%5Ctheta%20%3C%200">. The optimal descent step is</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5CDelta%20%5Ctheta%20=%20-%5Ceta%20%5Cnabla_%5Ctheta%20J(%5Ctheta_t)%0A"></p>
+<p>with learning rate <img src="https://latex.codecogs.com/png.latex?%5Ceta%20%3E%200">, yielding update</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctheta_%7Bt+1%7D%20=%20%5Ctheta_t%20-%20%5Ceta%20%5Cnabla_%5Ctheta%20J(%5Ctheta_t)%0A"></p>
+<hr>
+</section>
+</section>
+<section id="batch-gradient-descent-bgd" class="level3">
+<h3 class="anchored" data-anchor-id="batch-gradient-descent-bgd">1.1 Batch Gradient Descent (BGD)</h3>
+<p>Update:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctheta_%7Bt+1%7D%20=%20%5Ctheta_t%20-%20%5Cfrac%7B%5Ceta%7D%7BN%7D%20%5Csum_%7Bi=1%7D%5EN%20%5Cnabla_%5Ctheta%20J_i(%5Ctheta_t)%0A"></p>
+<p>Properties:</p>
+<ul>
+<li>Zero gradient variance (exact gradient).</li>
+<li>Convergence:
+<ul>
+<li>Sublinear <img src="https://latex.codecogs.com/png.latex?%5Cmathcal%7BO%7D(1/k)"> for convex, <img src="https://latex.codecogs.com/png.latex?L">-smooth functions.</li>
+<li>Linear for <img src="https://latex.codecogs.com/png.latex?%5Cmu">-strongly convex:</li>
+</ul></li>
+</ul>
+<p><img src="https://latex.codecogs.com/png.latex?%0AJ(%5Ctheta_k)%20-%20J(%5Ctheta%5E*)%20%5Cle%20%5Cleft(1%20-%20%5Cfrac%7B%5Cmu%7D%7BL%7D%5Cright)%5Ek%20%5Cbig(J(%5Ctheta_0)%20-%20J(%5Ctheta%5E*)%5Cbig)%0A"></p>
+<p>where condition number <img src="https://latex.codecogs.com/png.latex?%5Ckappa%20=%20%5Cfrac%7BL%7D%7B%5Cmu%7D">.</p>
+<ul>
+<li>Computational cost: <img src="https://latex.codecogs.com/png.latex?%5Cmathcal%7BO%7D(N%20%5Ccdot%20d)"> per update; impractical for large <img src="https://latex.codecogs.com/png.latex?N">.</li>
+</ul>
+<hr>
+</section>
+<section id="stochastic-gradient-descent-sgd" class="level3">
+<h3 class="anchored" data-anchor-id="stochastic-gradient-descent-sgd">1.2 Stochastic Gradient Descent (SGD)</h3>
+<p>At step <img src="https://latex.codecogs.com/png.latex?t">, sample <img src="https://latex.codecogs.com/png.latex?i_t%20%5Csim%20%5Ctext%7BUniform%7D%5C%7B1,%5Cdots,N%5C%7D">, update:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctheta_%7Bt+1%7D%20=%20%5Ctheta_t%20-%20%5Ceta_t%20%5Cnabla_%5Ctheta%20J_%7Bi_t%7D(%5Ctheta_t)%0A"></p>
+<p>Properties:</p>
+<ul>
+<li>Unbiased gradient estimator:</li>
+</ul>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cmathbb%7BE%7D_%7Bi_t%7D%5B%5Cnabla_%5Ctheta%20J_%7Bi_t%7D(%5Ctheta_t)%5D%20=%20%5Cnabla_%5Ctheta%20J(%5Ctheta_t)%0A"></p>
+<ul>
+<li>High variance causes oscillations around <img src="https://latex.codecogs.com/png.latex?%5Ctheta%5E*"> if <img src="https://latex.codecogs.com/png.latex?%5Ceta"> fixed.</li>
+<li>Converges almost surely if learning rates satisfy Robbins-Monro:</li>
+</ul>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Csum_%7Bt=1%7D%5E%5Cinfty%20%5Ceta_t%20=%20%5Cinfty,%20%5Cquad%20%5Csum_%7Bt=1%7D%5E%5Cinfty%20%5Ceta_t%5E2%20%3C%20%5Cinfty%0A"></p>
+<ul>
+<li>Gradient noise helps escape saddle points and sharp minima.</li>
+</ul>
+<hr>
+</section>
+<section id="mini-batch-gradient-descent-mbgd" class="level3">
+<h3 class="anchored" data-anchor-id="mini-batch-gradient-descent-mbgd">1.3 Mini-Batch Gradient Descent (MBGD)</h3>
+<p>For mini-batch <img src="https://latex.codecogs.com/png.latex?%5Cmathcal%7BB%7D_t"> of size <img src="https://latex.codecogs.com/png.latex?B">:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctheta_%7Bt+1%7D%20=%20%5Ctheta_t%20-%20%5Cfrac%7B%5Ceta%7D%7BB%7D%20%5Csum_%7Bi%20%5Cin%20%5Cmathcal%7BB%7D_t%7D%20%5Cnabla_%5Ctheta%20J_i(%5Ctheta_t)%0A"></p>
+<p>Properties:</p>
+<ul>
+<li>Variance reduced by factor <img src="https://latex.codecogs.com/png.latex?B">:</li>
+</ul>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BCov%7D%5Cleft(%5Cfrac%7B1%7D%7BB%7D%20%5Csum_%7Bi%20%5Cin%20%5Cmathcal%7BB%7D_t%7D%20%5Cnabla_%5Ctheta%20J_i(%5Ctheta_t)%5Cright)%20=%20%5Cfrac%7B1%7D%7BB%7D%20%5CSigma%0A"></p>
+<ul>
+<li>Linear scaling: increasing batch size <img src="https://latex.codecogs.com/png.latex?k">-fold allows <img src="https://latex.codecogs.com/png.latex?%5Ceta%20%5Cto%20k%20%5Ceta">.</li>
+<li>Enables hardware vectorization.</li>
+</ul>
+<hr>
+</section>
+<section id="summary-gradient-descent-variants" class="level3">
+<h3 class="anchored" data-anchor-id="summary-gradient-descent-variants">Summary: Gradient Descent Variants</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 29%">
+<col style="width: 27%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Property</th>
+<th>Batch GD</th>
+<th>Stochastic GD (SGD)</th>
+<th>Mini-Batch GD</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Update Equation</td>
+<td><img src="https://latex.codecogs.com/png.latex?%5Ctheta%20-%20%5Cfrac%7B%5Ceta%7D%7BN%7D%20%5Csum_%7Bi=1%7D%5EN%20%5Cnabla%20J_i(%5Ctheta)"></td>
+<td><img src="https://latex.codecogs.com/png.latex?%5Ctheta%20-%20%5Ceta%20%5Cnabla%20J_%7Bi_t%7D(%5Ctheta)"></td>
+<td><img src="https://latex.codecogs.com/png.latex?%5Ctheta%20-%20%5Cfrac%7B%5Ceta%7D%7BB%7D%20%5Csum_%7Bi%20%5Cin%20%5Cmathcal%7BB%7D_t%7D%20%5Cnabla%20J_i(%5Ctheta)"></td>
+</tr>
+<tr class="even">
+<td>Updates per Epoch</td>
+<td>1</td>
+<td><img src="https://latex.codecogs.com/png.latex?N"></td>
+<td><img src="https://latex.codecogs.com/png.latex?%5Clceil%20N/B%20%5Crceil"></td>
+</tr>
+<tr class="odd">
+<td>Gradient Variance</td>
+<td>0 (Exact)</td>
+<td><img src="https://latex.codecogs.com/png.latex?%5CSigma"> (Maximum)</td>
+<td><img src="https://latex.codecogs.com/png.latex?%5Cfrac%7B1%7D%7BB%7D%20%5CSigma"> (Tunable)</td>
+</tr>
+<tr class="even">
+<td>Computation per Step</td>
+<td><img src="https://latex.codecogs.com/png.latex?%5Cmathcal%7BO%7D(N%20%5Ccdot%20d)"></td>
+<td><img src="https://latex.codecogs.com/png.latex?%5Cmathcal%7BO%7D(d)"></td>
+<td><img src="https://latex.codecogs.com/png.latex?%5Cmathcal%7BO%7D(B%20%5Ccdot%20d)"></td>
+</tr>
+<tr class="odd">
+<td>Asymptotic Behavior</td>
+<td>Converges to exact <img src="https://latex.codecogs.com/png.latex?%5Ctheta%5E*"></td>
+<td>Oscillates in <img src="https://latex.codecogs.com/png.latex?%5Cmathcal%7BO%7D(%5Ceta%20%5Csigma%5E2)"> ball</td>
+<td>Oscillates in <img src="https://latex.codecogs.com/png.latex?%5Cmathcal%7BO%7D(%5Cfrac%7B%5Ceta%7D%7BB%7D%20%5Csigma%5E2)"> ball</td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+<section id="limitation-pathological-curvature" class="level3">
+<h3 class="anchored" data-anchor-id="limitation-pathological-curvature">Limitation: Pathological Curvature</h3>
+<p>Applying scalar <img src="https://latex.codecogs.com/png.latex?%5Ceta"> to all coordinates causes overshooting in steep directions or slow progress in flat directions. This motivates <strong>Momentum-Based Optimizers</strong>.</p>
+<hr>
+</section>
+</section>
+<section id="momentum-based-optimizers" class="level2">
+<h2 class="anchored" data-anchor-id="momentum-based-optimizers">2. Momentum-Based Optimizers</h2>
+<p>Momentum accumulates gradients in a velocity vector <img src="https://latex.codecogs.com/png.latex?v_t">, smoothing updates and accelerating convergence in ill-conditioned landscapes.</p>
+<p>Near local minimum <img src="https://latex.codecogs.com/png.latex?%5Ctheta%5E*">, second-order Taylor expansion:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AJ(%5Ctheta)%20%5Capprox%20J(%5Ctheta%5E*)%20+%20%5Cfrac%7B1%7D%7B2%7D%20(%5Ctheta%20-%20%5Ctheta%5E*)%5ET%20H%20(%5Ctheta%20-%20%5Ctheta%5E*)%0A"></p>
+<p>with Hessian <img src="https://latex.codecogs.com/png.latex?H%20=%20%5Cnabla%5E2%20J(%5Ctheta%5E*)"> having eigenvalues <img src="https://latex.codecogs.com/png.latex?0%20%3C%20%5Cmu%20=%20%5Clambda_1%20%5Cle%20%5Cdots%20%5Cle%20%5Clambda_d%20=%20L"> and condition number <img src="https://latex.codecogs.com/png.latex?%5Ckappa%20=%20%5Cfrac%7BL%7D%7B%5Cmu%7D%20%5Cgg%201">.</p>
+<hr>
+<section id="classical-momentum-polyaks-heavy-ball" class="level3">
+<h3 class="anchored" data-anchor-id="classical-momentum-polyaks-heavy-ball">2.1 Classical Momentum (Polyak’s Heavy Ball)</h3>
+<p>Updates:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cbegin%7Baligned%7D%0Av_t%20&amp;=%20%5Cbeta%20v_%7Bt-1%7D%20+%20%5Cnabla_%5Ctheta%20J(%5Ctheta_%7Bt-1%7D)%20%5C%5C%0A%5Ctheta_t%20&amp;=%20%5Ctheta_%7Bt-1%7D%20-%20%5Ceta%20v_t%0A%5Cend%7Baligned%7D%0A"></p>
+<p>with momentum <img src="https://latex.codecogs.com/png.latex?%5Cbeta%20%5Cin%20%5B0,1)">, typically <img src="https://latex.codecogs.com/png.latex?0.9">.</p>
+<p>Interpretation:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0Av_t%20=%20%5Csum_%7Bk=0%7D%5E%7Bt-1%7D%20%5Cbeta%5Ek%20%5Cnabla_%5Ctheta%20J(%5Ctheta_%7Bt-1-k%7D)%0A"></p>
+<p>Amplifies step size along shallow directions by factor <img src="https://latex.codecogs.com/png.latex?%5Cfrac%7B1%7D%7B1-%5Cbeta%7D"> and damps oscillations along oscillating directions.</p>
+<p>Optimal parameters:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ceta%5E*%20=%20%5Cfrac%7B4%7D%7B(%5Csqrt%7BL%7D%20+%20%5Csqrt%7B%5Cmu%7D)%5E2%7D,%20%5Cquad%20%5Cbeta%5E*%20=%20%5Cleft(%5Cfrac%7B%5Csqrt%7BL%7D%20-%20%5Csqrt%7B%5Cmu%7D%7D%7B%5Csqrt%7BL%7D%20+%20%5Csqrt%7B%5Cmu%7D%7D%5Cright)%5E2%20=%20%5Cleft(%5Cfrac%7B%5Csqrt%7B%5Ckappa%7D%20-%201%7D%7B%5Csqrt%7B%5Ckappa%7D%20+%201%7D%5Cright)%5E2%0A"></p>
+<p>Convergence rate:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5C%7C%5Ctheta_k%20-%20%5Ctheta%5E*%5C%7C%20=%20%5Cmathcal%7BO%7D%5Cleft(%5Cleft(%5Cfrac%7B%5Csqrt%7B%5Ckappa%7D%20-%201%7D%7B%5Csqrt%7B%5Ckappa%7D%20+%201%7D%5Cright)%5Ek%5Cright)%0A"></p>
+<p>improving over BGD’s <img src="https://latex.codecogs.com/png.latex?%5Cleft(%5Cfrac%7B%5Ckappa%20-%201%7D%7B%5Ckappa%20+%201%7D%5Cright)%5Ek">.</p>
+<hr>
+</section>
+<section id="nesterov-accelerated-gradient-nag" class="level3">
+<h3 class="anchored" data-anchor-id="nesterov-accelerated-gradient-nag">2.2 Nesterov Accelerated Gradient (NAG)</h3>
+<p>Motivation: Classical momentum uses gradient at current position, ignoring momentum’s upcoming step.</p>
+<p>Updates:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cbegin%7Baligned%7D%0Av_t%20&amp;=%20%5Cbeta%20v_%7Bt-1%7D%20+%20%5Cnabla_%5Ctheta%20J(%5Ctheta_%7Bt-1%7D%20-%20%5Ceta%20%5Cbeta%20v_%7Bt-1%7D)%20%5C%5C%0A%5Ctheta_t%20&amp;=%20%5Ctheta_%7Bt-1%7D%20-%20%5Ceta%20v_t%0A%5Cend%7Baligned%7D%0A"></p>
+<p>This “look-ahead” gradient anticipates the next position, reducing overshoot.</p>
+<p>Taylor expansion:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cnabla_%5Ctheta%20J(%5Ctheta_%7Bt-1%7D%20-%20%5Ceta%20%5Cbeta%20v_%7Bt-1%7D)%20%5Capprox%20%5Cnabla_%5Ctheta%20J(%5Ctheta_%7Bt-1%7D)%20-%20%5Ceta%20%5Cbeta%20H(%5Ctheta_%7Bt-1%7D)%20v_%7Bt-1%7D%0A"></p>
+<p>introducing Hessian-vector damping.</p>
+<p>Optimal convergence for smooth convex functions:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AJ(%5Ctheta_k)%20-%20J(%5Ctheta%5E*)%20%5Cle%20%5Cfrac%7B2L%20%5C%7C%5Ctheta_0%20-%20%5Ctheta%5E*%5C%7C%5E2%7D%7B(k+1)%5E2%7D%20=%20%5Cmathcal%7BO%7D%5Cleft(%5Cfrac%7B1%7D%7Bk%5E2%7D%5Cright)%0A"></p>
+<hr>
+</section>
+<section id="summary-momentum-vs.-nag" class="level3">
+<h3 class="anchored" data-anchor-id="summary-momentum-vs.-nag">Summary: Momentum vs.&nbsp;NAG</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 26%">
+<col style="width: 32%">
+<col style="width: 40%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Attribute</th>
+<th>Classical Momentum</th>
+<th>Nesterov Accelerated Gradient (NAG)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Velocity update</td>
+<td><img src="https://latex.codecogs.com/png.latex?v_t%20=%20%5Cbeta%20v_%7Bt-1%7D%20+%20%5Cnabla%20J(%5Ctheta_%7Bt-1%7D)"></td>
+<td><img src="https://latex.codecogs.com/png.latex?v_t%20=%20%5Cbeta%20v_%7Bt-1%7D%20+%20%5Cnabla%20J(%5Ctheta_%7Bt-1%7D%20-%20%5Ceta%20%5Cbeta%20v_%7Bt-1%7D)"></td>
+</tr>
+<tr class="even">
+<td>Gradient evaluation</td>
+<td>At current position <img src="https://latex.codecogs.com/png.latex?%5Ctheta_%7Bt-1%7D"></td>
+<td>At look-ahead position <img src="https://latex.codecogs.com/png.latex?%5Ctheta_%7Bt-1%7D%20-%20%5Ceta%20%5Cbeta%20v_%7Bt-1%7D"></td>
+</tr>
+<tr class="odd">
+<td>Implicit curvature term</td>
+<td>None</td>
+<td><img src="https://latex.codecogs.com/png.latex?+%5Ceta%5E2%20%5Cbeta%20H(%5Ctheta_%7Bt-1%7D)%20v_%7Bt-1%7D"> (Hessian damping)</td>
+</tr>
+<tr class="even">
+<td>Convex rate (<img src="https://latex.codecogs.com/png.latex?%5Cmu=0">)</td>
+<td><img src="https://latex.codecogs.com/png.latex?%5Cmathcal%7BO%7D(1/k)"> (may oscillate)</td>
+<td><img src="https://latex.codecogs.com/png.latex?%5Cmathcal%7BO%7D(1/k%5E2)"> (optimal)</td>
+</tr>
+<tr class="odd">
+<td>Strongly convex rate (<img src="https://latex.codecogs.com/png.latex?%5Cmu%3E0">)</td>
+<td><img src="https://latex.codecogs.com/png.latex?%5Cmathcal%7BO%7D%5Cleft(%5Cleft(%5Cfrac%7B%5Csqrt%7B%5Ckappa%7D-1%7D%7B%5Csqrt%7B%5Ckappa%7D+1%7D%5Cright)%5Ek%5Cright)"></td>
+<td><img src="https://latex.codecogs.com/png.latex?%5Cmathcal%7BO%7D%5Cleft(%5Cleft(1%20-%20%5Cfrac%7B1%7D%7B%5Csqrt%7B%5Ckappa%7D%7D%5Cright)%5Ek%5Cright)"></td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+<section id="remaining-limitation" class="level3">
+<h3 class="anchored" data-anchor-id="remaining-limitation">Remaining Limitation</h3>
+<p>Both use scalar <img src="https://latex.codecogs.com/png.latex?%5Ceta"> uniformly, limiting performance in heterogeneous parameter spaces. This motivates <strong>Adaptive Learning Rate Optimizers</strong>.</p>
+<hr>
+</section>
+</section>
+<section id="adaptive-learning-rate-optimizers" class="level2">
+<h2 class="anchored" data-anchor-id="adaptive-learning-rate-optimizers">3. Adaptive Learning Rate Optimizers</h2>
+<p>Adaptive optimizers replace scalar <img src="https://latex.codecogs.com/png.latex?%5Ceta"> with diagonal preconditioning matrix <img src="https://latex.codecogs.com/png.latex?P_t">, assigning each parameter its own step size based on gradient history.</p>
+<hr>
+<section id="mathematical-foundation-diagonal-preconditioning" class="level3">
+<h3 class="anchored" data-anchor-id="mathematical-foundation-diagonal-preconditioning">Mathematical Foundation: Diagonal Preconditioning</h3>
+<p>General preconditioned gradient descent solves:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctheta_%7Bt+1%7D%20=%20%5Cargmin_%5Ctheta%20%5Cleft%5C%7B%20J(%5Ctheta_t)%20+%20g_t%5ET%20(%5Ctheta%20-%20%5Ctheta_t)%20+%20%5Cfrac%7B1%7D%7B2%5Ceta%7D%20(%5Ctheta%20-%20%5Ctheta_t)%5ET%20A_t%20(%5Ctheta%20-%20%5Ctheta_t)%20%5Cright%5C%7D%0A"></p>
+<p>with <img src="https://latex.codecogs.com/png.latex?g_t%20=%20%5Cnabla_%5Ctheta%20J(%5Ctheta_t)"> and positive definite <img src="https://latex.codecogs.com/png.latex?A_t">.</p>
+<p>Setting gradient zero:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctheta_%7Bt+1%7D%20=%20%5Ctheta_t%20-%20%5Ceta%20A_t%5E%7B-1%7D%20g_t%0A"></p>
+<p>Newton’s method uses <img src="https://latex.codecogs.com/png.latex?A_t%20=%20H_t%20=%20%5Cnabla%5E2%20J(%5Ctheta_t)">, but inverting <img src="https://latex.codecogs.com/png.latex?H_t"> costs <img src="https://latex.codecogs.com/png.latex?%5Cmathcal%7BO%7D(d%5E3)">.</p>
+<p>Adaptive methods approximate <img src="https://latex.codecogs.com/png.latex?A_t%5E%7B-1%7D"> using diagonal elements of empirical Fisher matrix <img src="https://latex.codecogs.com/png.latex?F_t%20=%20%5Cmathbb%7BE%7D%5Bg_t%20g_t%5ET%5D">:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AA_t%20=%20%5Ctext%7Bdiag%7D(G_t)%5E%7B1/2%7D%20+%20%5Cepsilon%20I%20%5Cimplies%20%5Ctheta_%7Bt+1,i%7D%20=%20%5Ctheta_%7Bt,i%7D%20-%20%5Cfrac%7B%5Ceta%7D%7B%5Csqrt%7BG_%7Bt,i%7D%20+%20%5Cepsilon%7D%7D%20g_%7Bt,i%7D%0A"></p>
+<p>with <img src="https://latex.codecogs.com/png.latex?%5Cepsilon%20%3E%200"> for stability.</p>
+<hr>
+</section>
+<section id="adagrad" class="level3">
+<h3 class="anchored" data-anchor-id="adagrad">3.1 AdaGrad</h3>
+<p>Equations:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cbegin%7Baligned%7D%0AG_t%20&amp;=%20G_%7Bt-1%7D%20+%20g_t%20%5Codot%20g_t%20=%20%5Csum_%7B%5Ctau=1%7D%5Et%20g_%5Ctau%20%5Codot%20g_%5Ctau%20%5C%5C%0A%5Ctheta_%7Bt+1%7D%20&amp;=%20%5Ctheta_t%20-%20%5Cfrac%7B%5Ceta%7D%7B%5Csqrt%7BG_t%20+%20%5Cepsilon%7D%7D%20%5Codot%20g_t%0A%5Cend%7Baligned%7D%0A"></p>
+<p>Properties:</p>
+<ul>
+<li>Accumulates squared gradients.</li>
+<li>Good for sparse data.</li>
+<li>Limitation: <img src="https://latex.codecogs.com/png.latex?G_t"> grows unbounded, causing learning rates to vanish:</li>
+</ul>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Clim_%7Bt%20%5Cto%20%5Cinfty%7D%20%5Cfrac%7B%5Ceta%7D%7B%5Csqrt%7BG_%7Bt,i%7D%20+%20%5Cepsilon%7D%7D%20=%200%0A"></p>
+<hr>
+</section>
+<section id="rmsprop" class="level3">
+<h3 class="anchored" data-anchor-id="rmsprop">3.2 RMSprop</h3>
+<p>With decay <img src="https://latex.codecogs.com/png.latex?%5Crho%20%5Cin%20%5B0,1)"> (e.g., 0.9):</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cbegin%7Baligned%7D%0Av_t%20&amp;=%20%5Crho%20v_%7Bt-1%7D%20+%20(1%20-%20%5Crho)%20(g_t%20%5Codot%20g_t)%20%5C%5C%0A%5Ctheta_%7Bt+1%7D%20&amp;=%20%5Ctheta_t%20-%20%5Cfrac%7B%5Ceta%7D%7B%5Csqrt%7Bv_t%20+%20%5Cepsilon%7D%7D%20%5Codot%20g_t%0A%5Cend%7Baligned%7D%0A"></p>
+<p>Properties:</p>
+<ul>
+<li>Uses exponential moving average instead of sum.</li>
+<li>Prevents learning rate decay to zero.</li>
+<li>Effective window size <img src="https://latex.codecogs.com/png.latex?%5Capprox%20%5Cfrac%7B1%7D%7B1-%5Crho%7D">.</li>
+<li>Scale-invariant to loss rescaling.</li>
+</ul>
+<hr>
+</section>
+<section id="adadelta" class="level3">
+<h3 class="anchored" data-anchor-id="adadelta">3.3 AdaDelta</h3>
+<p>Addresses AdaGrad’s decay and unit inconsistency.</p>
+<p>Units:</p>
+<ul>
+<li><img src="https://latex.codecogs.com/png.latex?%5Bg_t%5D%20=%201/%5B%5Ctheta%5D">.</li>
+<li>SGD and RMSprop updates mismatch units.</li>
+<li>Newton’s method update units match <img src="https://latex.codecogs.com/png.latex?%5B%5Ctheta%5D">.</li>
+</ul>
+<p>Equations:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cbegin%7Baligned%7D%0AE%5Bg%5E2%5D_t%20&amp;=%20%5Crho%20E%5Bg%5E2%5D_%7Bt-1%7D%20+%20(1%20-%20%5Crho)%20(g_t%20%5Codot%20g_t)%20%5C%5C%0A%5Ctext%7BRMS%7D%5Bg%5D_t%20&amp;=%20%5Csqrt%7BE%5Bg%5E2%5D_t%20+%20%5Cepsilon%7D%20%5C%5C%0A%5CDelta%20%5Ctheta_t%20&amp;=%20-%20%5Cfrac%7B%5Ctext%7BRMS%7D%5B%5CDelta%20%5Ctheta%5D_%7Bt-1%7D%7D%7B%5Ctext%7BRMS%7D%5Bg%5D_t%7D%20%5Codot%20g_t%20%5C%5C%0AE%5B%5CDelta%20%5Ctheta%5E2%5D_t%20&amp;=%20%5Crho%20E%5B%5CDelta%20%5Ctheta%5E2%5D_%7Bt-1%7D%20+%20(1%20-%20%5Crho)(%5CDelta%20%5Ctheta_t%20%5Codot%20%5CDelta%20%5Ctheta_t)%20%5C%5C%0A%5Ctext%7BRMS%7D%5B%5CDelta%20%5Ctheta%5D_t%20&amp;=%20%5Csqrt%7BE%5B%5CDelta%20%5Ctheta%5E2%5D_t%20+%20%5Cepsilon%7D%20%5C%5C%0A%5Ctheta_%7Bt+1%7D%20&amp;=%20%5Ctheta_t%20+%20%5CDelta%20%5Ctheta_t%0A%5Cend%7Baligned%7D%0A"></p>
+<p>Properties:</p>
+<ul>
+<li>Restores unit consistency.</li>
+<li>Removes need for initial learning rate <img src="https://latex.codecogs.com/png.latex?%5Ceta"> (often included).</li>
+<li>Approximates diagonal Hessian inverse.</li>
+</ul>
+<hr>
+</section>
+<section id="summary-adaptive-optimizers" class="level3">
+<h3 class="anchored" data-anchor-id="summary-adaptive-optimizers">Summary: Adaptive Optimizers</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 29%">
+<col style="width: 27%">
+<col style="width: 26%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Property</th>
+<th>AdaGrad</th>
+<th>RMSprop</th>
+<th>AdaDelta</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Second-moment accumulator</td>
+<td><img src="https://latex.codecogs.com/png.latex?G_t%20=%20G_%7Bt-1%7D%20+%20g_t%5E2"></td>
+<td><img src="https://latex.codecogs.com/png.latex?v_t%20=%20%5Crho%20v_%7Bt-1%7D%20+%20(1-%5Crho)%20g_t%5E2"></td>
+<td><img src="https://latex.codecogs.com/png.latex?E%5Bg%5E2%5D_t%20=%20%5Crho%20E%5Bg%5E2%5D_%7Bt-1%7D%20+%20(1-%5Crho)%20g_t%5E2"></td>
+</tr>
+<tr class="even">
+<td>Parameter update</td>
+<td><img src="https://latex.codecogs.com/png.latex?-%5Cfrac%7B%5Ceta%7D%7B%5Csqrt%7BG_t%20+%20%5Cepsilon%7D%7D%20g_t"></td>
+<td><img src="https://latex.codecogs.com/png.latex?-%5Cfrac%7B%5Ceta%7D%7B%5Csqrt%7Bv_t%20+%20%5Cepsilon%7D%7D%20g_t"></td>
+<td><img src="https://latex.codecogs.com/png.latex?-%5Cfrac%7B%5Ctext%7BRMS%7D%5B%5CDelta%20%5Ctheta%5D_%7Bt-1%7D%7D%7B%5Ctext%7BRMS%7D%5Bg%5D_t%7D%20g_t"></td>
+</tr>
+<tr class="odd">
+<td>Memory horizon</td>
+<td>Infinite</td>
+<td>Exponential (<img src="https://latex.codecogs.com/png.latex?%5Capprox%20%5Cfrac%7B1%7D%7B1-%5Crho%7D">)</td>
+<td>Exponential (<img src="https://latex.codecogs.com/png.latex?%5Capprox%20%5Cfrac%7B1%7D%7B1-%5Crho%7D">)</td>
+</tr>
+<tr class="even">
+<td>Physical units match <img src="https://latex.codecogs.com/png.latex?%5B%5Ctheta%5D">?</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<td>Primary limitation</td>
+<td>Learning rate vanishes</td>
+<td>Initialization bias; no momentum</td>
+<td>Often slow late-stage fine-tuning</td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+<section id="limitations-of-rmsprop" class="level3">
+<h3 class="anchored" data-anchor-id="limitations-of-rmsprop">Limitations of RMSprop</h3>
+<ul>
+<li>Zero-initialization bias causes initial step spikes.</li>
+<li>Lacks first-moment momentum smoothing.</li>
+</ul>
+<p>Motivates <strong>Hybrid / Modern Deep Learning Optimizers</strong>.</p>
+<hr>
+</section>
+</section>
+<section id="hybrid-modern-deep-learning-optimizers" class="level2">
+<h2 class="anchored" data-anchor-id="hybrid-modern-deep-learning-optimizers">4. Hybrid / Modern Deep Learning Optimizers</h2>
+<p>Combine momentum with adaptive per-parameter scaling, correcting biases and improving convergence.</p>
+<hr>
+<section id="adam" class="level3">
+<h3 class="anchored" data-anchor-id="adam">4.1 Adam</h3>
+<p>Kingma and Ba (2015).</p>
+<p>Equations:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cbegin%7Baligned%7D%0Am_t%20&amp;=%20%5Cbeta_1%20m_%7Bt-1%7D%20+%20(1%20-%20%5Cbeta_1)%20g_t%20%5C%5C%0Av_t%20&amp;=%20%5Cbeta_2%20v_%7Bt-1%7D%20+%20(1%20-%20%5Cbeta_2)%20(g_t%20%5Codot%20g_t)%20%5C%5C%0A%5Chat%7Bm%7D_t%20&amp;=%20%5Cfrac%7Bm_t%7D%7B1%20-%20%5Cbeta_1%5Et%7D,%20%5Cquad%20%5Chat%7Bv%7D_t%20=%20%5Cfrac%7Bv_t%7D%7B1%20-%20%5Cbeta_2%5Et%7D%20%5C%5C%0A%5Ctheta_t%20&amp;=%20%5Ctheta_%7Bt-1%7D%20-%20%5Ceta%20%5Cfrac%7B%5Chat%7Bm%7D_t%7D%7B%5Csqrt%7B%5Chat%7Bv%7D_t%7D%20+%20%5Cepsilon%7D%0A%5Cend%7Baligned%7D%0A"></p>
+<p>Combines momentum and RMSprop with bias correction.</p>
+<hr>
+</section>
+<section id="adamw" class="level3">
+<h3 class="anchored" data-anchor-id="adamw">4.2 AdamW</h3>
+<p>Loshchilov and Hutter (2019).</p>
+<p>Problem: Adam couples weight decay with adaptive scaling, causing inconsistent regularization.</p>
+<p>Update:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctheta_t%20=%20(1%20-%20%5Ceta%20%5Clambda)%20%5Ctheta_%7Bt-1%7D%20-%20%5Ceta%20%5Cfrac%7B%5Chat%7Bm%7D_t%7D%7B%5Csqrt%7B%5Chat%7Bv%7D_t%7D%20+%20%5Cepsilon%7D%0A"></p>
+<p>Decouples weight decay from gradient scaling, improving generalization.</p>
+<hr>
+</section>
+<section id="nadam" class="level3">
+<h3 class="anchored" data-anchor-id="nadam">4.3 Nadam</h3>
+<p>Dozat (2016).</p>
+<p>Update:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctheta_t%20=%20%5Ctheta_%7Bt-1%7D%20-%20%5Cfrac%7B%5Ceta%7D%7B%5Csqrt%7B%5Chat%7Bv%7D_t%7D%20+%20%5Cepsilon%7D%20%5Cleft(%20%5Cbeta_1%20%5Chat%7Bm%7D_t%20+%20%5Cfrac%7B1%20-%20%5Cbeta_1%7D%7B1%20-%20%5Cbeta_1%5Et%7D%20g_t%20%5Cright)%0A"></p>
+<p>Incorporates Nesterov look-ahead into Adam.</p>
+<hr>
+</section>
+<section id="radam" class="level3">
+<h3 class="anchored" data-anchor-id="radam">4.4 RAdam</h3>
+<p>Liu et al.&nbsp;(2020).</p>
+<p>Addresses Adam’s early training instability from infinite variance of adaptive rates.</p>
+<p>Define:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cbegin%7Baligned%7D%0A%5Crho_%5Cinfty%20&amp;=%20%5Cfrac%7B2%7D%7B1%20-%20%5Cbeta_2%7D%20-%201,%20%5Cquad%20%5Crho_t%20=%20%5Crho_%5Cinfty%20-%20%5Cfrac%7B2%20t%20%5Cbeta_2%5Et%7D%7B1%20-%20%5Cbeta_2%5Et%7D%20%5C%5C%0Ar_t%20&amp;=%20%5Csqrt%7B%20%5Cfrac%7B(%5Crho_t%20-%204)(%5Crho_t%20-%202)%20%5Crho_%5Cinfty%7D%7B(%5Crho_%5Cinfty%20-%204)(%5Crho_%5Cinfty%20-%202)%20%5Crho_t%7D%20%7D%20%5Cquad%20%5Ctext%7Bfor%20%7D%20%5Crho_t%20%3E%204%0A%5Cend%7Baligned%7D%0A"></p>
+<p>Update:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctheta_t%20=%20%5Cbegin%7Bcases%7D%0A%5Ctheta_%7Bt-1%7D%20-%20%5Ceta%20r_t%20%5Cfrac%7B%5Chat%7Bm%7D_t%7D%7B%5Csqrt%7B%5Chat%7Bv%7D_t%7D%20+%20%5Cepsilon%7D,%20&amp;%20%5Crho_t%20%3E%204%20%5C%5C%0A%5Ctheta_%7Bt-1%7D%20-%20%5Ceta%20%5Chat%7Bm%7D_t,%20&amp;%20%5Ctext%7Botherwise%7D%0A%5Cend%7Bcases%7D%0A"></p>
+<p>Automatically implements warm-up without manual scheduling.</p>
+<hr>
+</section>
+<section id="lion-evolved-sign-momentum" class="level3">
+<h3 class="anchored" data-anchor-id="lion-evolved-sign-momentum">4.5 Lion (Evolved Sign Momentum)</h3>
+<p>Chen et al.&nbsp;(2023).</p>
+<p>Updates:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cbegin%7Baligned%7D%0Ac_t%20&amp;=%20%5Cbeta_1%20m_%7Bt-1%7D%20+%20(1%20-%20%5Cbeta_1)%20g_t%20%5C%5C%0A%5Ctheta_t%20&amp;=%20%5Ctheta_%7Bt-1%7D%20-%20%5Ceta%20%5Cbig(%20%5Ctext%7Bsign%7D(c_t)%20+%20%5Clambda%20%5Ctheta_%7Bt-1%7D%20%5Cbig)%20%5C%5C%0Am_t%20&amp;=%20%5Cbeta_2%20m_%7Bt-1%7D%20+%20(1%20-%20%5Cbeta_2)%20g_t%0A%5Cend%7Baligned%7D%0A"></p>
+<p>Properties:</p>
+<ul>
+<li>Uses sign of momentum update, not magnitude.</li>
+<li>Saves memory (one buffer).</li>
+<li>Requires smaller learning rates and larger weight decay than Adam.</li>
+<li>Often outperforms AdamW on large vision and language tasks.</li>
+</ul>
+<hr>
+</section>
+<section id="summary-modern-hybrid-optimizers" class="level3">
+<h3 class="anchored" data-anchor-id="summary-modern-hybrid-optimizers">Summary: Modern Hybrid Optimizers</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 17%">
+<col style="width: 29%">
+<col style="width: 24%">
+<col style="width: 29%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Optimizer</th>
+<th>Core Update Rule</th>
+<th>State Buffers</th>
+<th>Key Contribution</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Adam</td>
+<td><img src="https://latex.codecogs.com/png.latex?%5Ctheta_t%20=%20%5Ctheta_%7Bt-1%7D%20-%20%5Ceta%20%5Cfrac%7B%5Chat%7Bm%7D_t%7D%7B%5Csqrt%7B%5Chat%7Bv%7D_t%7D%20+%20%5Cepsilon%7D"></td>
+<td>2 (<img src="https://latex.codecogs.com/png.latex?m_t,%20v_t">)</td>
+<td>Combines momentum and RMSprop with bias correction</td>
+</tr>
+<tr class="even">
+<td>AdamW</td>
+<td><img src="https://latex.codecogs.com/png.latex?%5Ctheta_t%20=%20(1%20-%20%5Ceta%20%5Clambda)%20%5Ctheta_%7Bt-1%7D%20-%20%5Ceta%20%5Cfrac%7B%5Chat%7Bm%7D_t%7D%7B%5Csqrt%7B%5Chat%7Bv%7D_t%7D%20+%20%5Cepsilon%7D"></td>
+<td>2</td>
+<td>Decouples weight decay from adaptive scaling</td>
+</tr>
+<tr class="odd">
+<td>Nadam</td>
+<td><img src="https://latex.codecogs.com/png.latex?%5Ctheta_t%20=%20%5Ctheta_%7Bt-1%7D%20-%20%5Cfrac%7B%5Ceta%7D%7B%5Csqrt%7B%5Chat%7Bv%7D_t%7D%20+%20%5Cepsilon%7D%20%5Cleft(%20%5Cbeta_1%20%5Chat%7Bm%7D_t%20+%20%5Cfrac%7B1%20-%20%5Cbeta_1%7D%7B1%20-%20%5Cbeta_1%5Et%7D%20g_t%20%5Cright)"></td>
+<td>2</td>
+<td>Integrates Nesterov look-ahead into Adam</td>
+</tr>
+<tr class="even">
+<td>RAdam</td>
+<td><img src="https://latex.codecogs.com/png.latex?%5Ctheta_t%20=%20%5Ctheta_%7Bt-1%7D%20-%20%5Ceta%20r_t%20%5Cfrac%7B%5Chat%7Bm%7D_t%7D%7B%5Csqrt%7B%5Chat%7Bv%7D_t%7D%20+%20%5Cepsilon%7D"> (if <img src="https://latex.codecogs.com/png.latex?%5Crho_t%20%3E%204">)</td>
+<td>2</td>
+<td>Rectifies early-stage variance of adaptive learning rate</td>
+</tr>
+<tr class="odd">
+<td>Lion</td>
+<td><img src="https://latex.codecogs.com/png.latex?%5Ctheta_t%20=%20%5Ctheta_%7Bt-1%7D%20-%20%5Ceta%20(%5Ctext%7Bsign%7D(%5Cbeta_1%20m_%7Bt-1%7D%20+%20(1-%5Cbeta_1)%20g_t)%20+%20%5Clambda%20%5Ctheta_%7Bt-1%7D)"></td>
+<td>1</td>
+<td>Uses sign-based momentum; halves memory usage</td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+</section>
+<section id="limitations-and-future-directions" class="level2">
+<h2 class="anchored" data-anchor-id="limitations-and-future-directions">5. Limitations and Future Directions</h2>
+<p>All adaptive optimizers use <strong>diagonal preconditioning</strong>, ignoring off-diagonal Hessian terms <img src="https://latex.codecogs.com/png.latex?H_%7Bij%7D%20=%20%5Cfrac%7B%5Cpartial%5E2%20J%7D%7B%5Cpartial%20%5Ctheta_i%20%5Cpartial%20%5Ctheta_j%7D"> arising from correlated features or activations.</p>
+<p>Capturing these interactions remains an open challenge for scalable second-order optimization in deep learning.</p>
+<hr>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>This survey traced the evolution of machine learning optimizers from gradient descent through momentum methods to modern adaptive algorithms. Each addresses limitations of predecessors, improving convergence, stability, and generalization.</p>
+<p>Understanding these foundations is crucial for selecting and tuning optimizers in practical deep learning.</p>
+<hr>
+<p>[[EMBEDDED_OBJECT]]</p>
 
 
+</section>
 
  ]]></description>
-  <category>news</category>
-  <category>code</category>
-  <category>analysis</category>
-  <guid>https://santgiit.github.io/posts/post-with-code/</guid>
+  <category>mathematics</category>
+  <category>modeling</category>
+  <guid>https://santgiit.github.io/posts/optimizers-in-ml/</guid>
   <pubDate>Mon, 28 Dec 2026 18:30:00 GMT</pubDate>
-  <media:content url="https://santgiit.github.io/posts/post-with-code/image.jpg" medium="image" type="image/jpeg" height="96" width="144"/>
-</item>
-<item>
-  <title>Welcome To My Blog</title>
-  <dc:creator>Tristan O&#39;Malley</dc:creator>
-  <link>https://santgiit.github.io/posts/welcome/</link>
-  <description><![CDATA[ 
-
-
-
-
-
-
-<p>This is the first post in a Quarto blog. Welcome!</p>
-<p><img src="https://santgiit.github.io/posts/welcome/thumbnail.jpg" class="img-fluid"></p>
-<p>Since this post doesn’t specify an explicit <code>image</code>, the first image in the post will be used in the listing page of posts.</p>
-
-
-
- ]]></description>
-  <category>news</category>
-  <guid>https://santgiit.github.io/posts/welcome/</guid>
-  <pubDate>Fri, 25 Dec 2026 18:30:00 GMT</pubDate>
 </item>
 </channel>
 </rss>
