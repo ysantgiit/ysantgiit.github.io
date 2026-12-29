@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Santosh Yadav">
+<meta name="dcterms.date" content="2026-12-29">
+
+<title>Regularization in Linear Regression: An Algebraic and Bayesian Perspective – Santosh Yadav</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-76fa0636f8f0471db87466b1bb44c0ae.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-53cadb7790b8fe697528763b110d145a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-283717afa78f3197c3aabfd583bb28fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-53cadb7790b8fe697528763b110d145a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Santosh Yadav</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="../../index.xml"> <i class="bi bi-rss" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">Regularization in Linear Regression: An Algebraic and Bayesian Perspective</h1>
+                                <div class="quarto-categories">
+                <div class="quarto-category">machine-learning</div>
+                <div class="quarto-category">mathematics</div>
+                <div class="quarto-category">bayesian-inference</div>
+                <div class="quarto-category">regularization</div>
+              </div>
+                  </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      <div>
+      <div class="quarto-title-meta-heading">Author</div>
+      <div class="quarto-title-meta-contents">
+               <p>Santosh Yadav </p>
+            </div>
+    </div>
+      
+      <div>
+      <div class="quarto-title-meta-heading">Published</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">December 29, 2026</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#the-regression-problem" id="toc-the-regression-problem" class="nav-link active" data-scroll-target="#the-regression-problem">The Regression Problem</a></li>
+  <li><a href="#regularization-in-the-algebraic-sense" id="toc-regularization-in-the-algebraic-sense" class="nav-link" data-scroll-target="#regularization-in-the-algebraic-sense">Regularization in the Algebraic Sense</a></li>
+  <li><a href="#regression-in-the-probabilistic-sense" id="toc-regression-in-the-probabilistic-sense" class="nav-link" data-scroll-target="#regression-in-the-probabilistic-sense">Regression in the Probabilistic Sense</a>
+  <ul class="collapse">
+  <li><a href="#maximum-likelihood-estimation-mle" id="toc-maximum-likelihood-estimation-mle" class="nav-link" data-scroll-target="#maximum-likelihood-estimation-mle">Maximum Likelihood Estimation (MLE)</a></li>
+  </ul></li>
+  <li><a href="#regularization-in-the-bayesian-sense" id="toc-regularization-in-the-bayesian-sense" class="nav-link" data-scroll-target="#regularization-in-the-bayesian-sense">Regularization in the Bayesian Sense</a></li>
+  <li><a href="#online-learning-with-bayes-theorem" id="toc-online-learning-with-bayes-theorem" class="nav-link" data-scroll-target="#online-learning-with-bayes-theorem">Online Learning with Bayes’ Theorem</a></li>
+  <li><a href="#practical-illustration-polynomial-regression" id="toc-practical-illustration-polynomial-regression" class="nav-link" data-scroll-target="#practical-illustration-polynomial-regression">Practical Illustration: Polynomial Regression</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">
+
+
+
+
+
+
+<p>In various applications—such as housing price prediction—we are given features of existing houses alongside their true prices, and we must choose a function or model that accurately estimates the price of a brand-new house it has never seen before. Tasks of this nature are formulated as a regression problem, which we define mathematically below.</p>
+<section id="the-regression-problem" class="level2">
+<h2 class="anchored" data-anchor-id="the-regression-problem">The Regression Problem</h2>
+<p>Assume a dataset <span class="math inline">\(\mathcal{D} \equiv \{\mathbf{x}_i, y_i\}_{i=1}^{n}\)</span>, where <span class="math inline">\(\mathbf{x}_i\)</span> is a point in the domain <span class="math inline">\(\mathbb{R}^p\)</span> and <span class="math inline">\(y_i\)</span> is the corresponding target in the range <span class="math inline">\(\mathbb{R}\)</span>. Given this dataset, the goal of regression is to find a mapping <span class="math inline">\(f: \mathbb{R}^p \rightarrow \mathbb{R}\)</span> that minimizes the exact expected risk:</p>
+<p><span class="math display">\[
+R_{\text{exa}} = \mathbb{E}\left\{(f(\mathbf{x}) - y)^2\right\}
+\]</span></p>
+<p>However, because we do not know the true joint probability distribution <span class="math inline">\(p(\mathbf{x}, y) = p(x_1, x_2, \dots, x_p, y)\)</span>, computing this expectation directly is impossible. Instead, we define an empirical risk that can be computed directly from our dataset:</p>
+<p><span class="math display">\[
+R_{\text{emp}} = \frac{1}{n}\sum_{i=1}^{n}(f(\mathbf{x}_i) - y_i)^2
+\]</span></p>
+<p>This immediately raises a critical question: how close is <span class="math inline">\(R_{\text{emp}}\)</span> to <span class="math inline">\(R_{\text{exa}}\)</span>? A mathematically rigorous answer lies in statistical learning theory and is beyond the scope of this post. For now, assume we have a sufficiently large dataset (<span class="math inline">\(n \gg p\)</span>), impose mild restrictions on the function class <span class="math inline">\(f(\cdot)\)</span>, and observe samples <span class="math inline">\((\mathbf{x}_i, y_i)\)</span> independently. Under these conditions, <span class="math inline">\(R_{\text{emp}}\)</span> serves as a reliable proxy for <span class="math inline">\(R_{\text{exa}}\)</span>.</p>
+<p>One natural candidate satisfying these restrictions is the class of linear functions (linear in the unknown parameters):</p>
+<p><span class="math display">\[
+f_{\mathbf{w}}(\mathbf{x}) = x_1 w_1 + x_2 w_2 + \dots + x_p w_p = \mathbf{x}\mathbf{w}
+\]</span></p>
+<p>The corresponding model is <strong>Linear Regression</strong>. Notice that the resulting empirical risk <span class="math inline">\(\lVert\mathbf{X}\mathbf{w} - \mathbf{y}\rVert_2^2\)</span>—written in matrix-vector form using the <span class="math inline">\(\ell_2\)</span>-norm <span class="math inline">\(\lVert\cdot\rVert_2\)</span>—is a convex function. Mathematically, finding the optimal weights becomes a convex optimization problem:</p>
+<p><span class="math display">\[
+\widehat{\mathbf{w}} = \underset{\mathbf{w}}{\arg\min} \; R_{\text{emp}} = \underset{\mathbf{w}}{\arg\min} \; \lVert\mathbf{X}\mathbf{w} - \mathbf{y}\rVert_2^2
+\]</span></p>
+<p>Because the objective is convex and differentiable, we obtain the global minimum by setting its first-order derivative with respect to <span class="math inline">\(\mathbf{w}\)</span> to zero:</p>
+<p><span class="math display">\[
+\widehat{\mathbf{w}} = (\mathbf{X}^T\mathbf{X})^{-1}\mathbf{X}^T\mathbf{y}
+\]</span></p>
+<p>This is the classic <strong>least-squares (LS)</strong> solution. Using <span class="math inline">\(\widehat{\mathbf{w}}\)</span>, we can predict <span class="math inline">\(\hat{y}_i = \mathbf{x}_i\widehat{\mathbf{w}}\)</span> for any unseen feature vector <span class="math inline">\(\mathbf{x}_i \notin \mathcal{D}\)</span>, enabling us to estimate the price of any new house in the locality.</p>
+<p>How confident can we be in this prediction when the model never saw the house’s actual price during training? When our modeling assumptions hold and estimation error is minimal, the predicted price will sit close to the true price. This ability to perform well on unseen data is called <strong>generalizability</strong>. How do we ensure a model generalizes well? That is the central question of this article.</p>
+<hr>
+</section>
+<section id="regularization-in-the-algebraic-sense" class="level2">
+<h2 class="anchored" data-anchor-id="regularization-in-the-algebraic-sense">Regularization in the Algebraic Sense</h2>
+<p>Examine the <span class="math inline">\((\mathbf{X}^T\mathbf{X})^{-1}\)</span> term in the least-squares solution. From linear algebra, a matrix inverse exists only if all of its columns (and rows) are linearly independent—meaning the matrix must be <strong>full rank</strong>.</p>
+<p>Let <span class="math inline">\(\mathbf{Z} = \mathbf{X}^T\mathbf{X}\)</span>. We can inspect its rank via <strong>Eigenvalue Decomposition (EVD)</strong>, writing <span class="math inline">\(\mathbf{Z} = \mathbf{V}\mathbf{E}\mathbf{V}^T\)</span>, where <span class="math inline">\(\mathbf{E}\)</span> is a diagonal matrix of eigenvalues and <span class="math inline">\(\mathbf{V}\)</span> is an orthogonal matrix (<span class="math inline">\(\mathbf{V}\mathbf{V}^T = \mathbf{I}\)</span>, so <span class="math inline">\(\mathbf{V}^{-1} = \mathbf{V}^T\)</span>) whose columns are the corresponding eigenvectors. Since the number of non-zero eigenvalues equals the rank of the matrix, we can express <span class="math inline">\(\mathbf{Z}^{-1}\)</span> as:</p>
+<p><span class="math display">\[
+\mathbf{Z}^{-1} = \mathbf{V}
+\begin{bmatrix}
+\frac{1}{e_1} &amp; 0 &amp; 0 &amp; \cdots &amp; 0 \\
+0 &amp; \frac{1}{e_2} &amp; 0 &amp; \cdots &amp; 0 \\
+\vdots &amp; \vdots &amp; \vdots &amp; \ddots &amp; \vdots \\
+0 &amp; 0 &amp; 0 &amp; \cdots &amp; \frac{1}{e_p}
+\end{bmatrix}
+\mathbf{V}^T
+\]</span></p>
+<p>Notice the numerical disaster if any eigenvalue <span class="math inline">\(e_i\)</span> in <span class="math inline">\(\mathbf{E}\)</span> is zero (a division-by-zero error that occurs whenever <span class="math inline">\(\mathbf{X}^T\mathbf{X}\)</span> is rank-deficient). What is the practical workaround? A clever mathematical trick: replace <span class="math inline">\(\frac{1}{0}\)</span> with <span class="math inline">\(\frac{1}{0 + \lambda}\)</span>, where <span class="math inline">\(\lambda &gt; 0\)</span> is a small constant chosen to prevent division by zero without severely distorting the eigenvalue spectrum:</p>
+<p><span class="math display">\[
+\mathbf{Z}^{-1} \approx \mathbf{V}
+\begin{bmatrix}
+\frac{1}{e_1 + \lambda} &amp; 0 &amp; 0 &amp; \cdots &amp; 0 \\
+0 &amp; \frac{1}{e_2 + \lambda} &amp; 0 &amp; \cdots &amp; 0 \\
+\vdots &amp; \vdots &amp; \vdots &amp; \ddots &amp; \vdots \\
+0 &amp; 0 &amp; 0 &amp; \cdots &amp; \frac{1}{e_p + \lambda}
+\end{bmatrix}
+\mathbf{V}^T = (\mathbf{Z} + \lambda\mathbf{I})^{-1}
+\]</span></p>
+<p>In machine learning, this technique is known as <strong>regularization</strong>, yielding the <strong>regularized least-squares</strong> solution:</p>
+<p><span class="math display">\[
+\widehat{\mathbf{w}}_{\text{reg}} = (\mathbf{X}^T\mathbf{X} + \lambda\mathbf{I})^{-1}\mathbf{X}^T\mathbf{y}
+\]</span></p>
+<p>Working backward, what optimization problem produces this exact closed-form solution? By taking the derivative and setting it to zero, you can verify that it solves the following penalized objective:</p>
+<p><span class="math display">\[
+\widehat{\mathbf{w}}_{\text{reg}} = \underset{\mathbf{w}}{\arg\min} \; \lVert\mathbf{X}\mathbf{w} - \mathbf{y}\rVert_2^2 + \lambda\lVert\mathbf{w}\rVert_2^2
+\]</span></p>
+<p>This shows that adding <span class="math inline">\(\lambda\mathbf{I}\)</span> algebraically is equivalent to placing an <span class="math inline">\(\ell_2\)</span>-norm constraint on the coefficient vector <span class="math inline">\(\mathbf{w}\)</span>—a formulation called <strong>Ridge Regression</strong>. Geometrically, <span class="math inline">\(\lambda\)</span> controls the radius of an <span class="math inline">\(\ell_2\)</span>-norm ball centered at the origin, pulling the optimal solution inside that boundary while minimizing empirical error.</p>
+<blockquote class="blockquote">
+<p><strong>[Insert Ridge vs.&nbsp;LASSO Contour Plot Image Here: <code>![Ridge and LASSO norm balls](ridge-lasso-contours.png)</code>]</strong></p>
+</blockquote>
+<p>Why do we favor the <span class="math inline">\(\ell_2\)</span>-norm? Primarily because it remains smooth and convex, yielding the clean closed-form solution above. However, we can use other norms as well. Constraining the weights with an <span class="math inline">\(\ell_1\)</span>-norm gives <strong>LASSO Regression</strong>:</p>
+<p><span class="math display">\[
+\widehat{\mathbf{w}}_{\text{reg}} = \underset{\mathbf{w}}{\arg\min} \; \lVert\mathbf{X}\mathbf{w} - \mathbf{y}\rVert_2^2 + \lambda\lVert\mathbf{w}\rVert_1
+\]</span></p>
+<p>Because the <span class="math inline">\(\ell_1\)</span>-norm ball has sharp corners along the coordinate axes, LASSO forces many coefficients to become exactly zero, producing sparse models. Although the <span class="math inline">\(\ell_1\)</span>-norm is not differentiable at zero, efficient iterative algorithms exist to solve it.</p>
+<hr>
+</section>
+<section id="regression-in-the-probabilistic-sense" class="level2">
+<h2 class="anchored" data-anchor-id="regression-in-the-probabilistic-sense">Regression in the Probabilistic Sense</h2>
+<p>Having seen these algebraic techniques, a natural philosophical question arises: why should we trust a solution that deliberately deviates from the exact minimum of our empirical error? To understand the rationale, let’s examine why we chose squared error in the first place.</p>
+<p>Assume the estimation error <span class="math inline">\(\xi_i = \mathbf{x}_i\mathbf{w} - y_i\)</span> is a random variable drawn from a parametric probability density function (PDF). Ideally, this distribution should assign the highest probability to zero error (<span class="math inline">\(\xi_i = 0\)</span>) and symmetrically decaying probabilities to larger errors, whether positive or negative.</p>
+<blockquote class="blockquote">
+<p><strong>[Insert Candidate Error PDFs Image Here: <code>![Candidate error distributions](error-pdfs.png)</code>]</strong></p>
+</blockquote>
+<p>A one-sided distribution fails because errors can be negative, and a sharp distribution like Laplace is non-differentiable at zero. A smooth, symmetric bell curve—the <strong>univariate Gaussian (Normal) distribution</strong>—satisfies both criteria:</p>
+<p><span class="math display">\[
+p(\xi_i; 0, \sigma) = \frac{1}{\sqrt{2\pi}\sigma}\exp\left(-\frac{\xi_i^2}{2\sigma^2}\right)
+\]</span></p>
+<p>Assuming the noise variance <span class="math inline">\(\sigma^2\)</span> is known, we can rewrite this density in terms of the target <span class="math inline">\(y_i\)</span>:</p>
+<p><span class="math display">\[
+p(y_i; \mathbf{x}_i\mathbf{w}, \sigma) = \frac{1}{\sqrt{2\pi}\sigma}\exp\left(-\frac{(y_i - \mathbf{x}_i\mathbf{w})^2}{2\sigma^2}\right) \equiv \mathcal{L}(\mathbf{w}; y_i)
+\]</span></p>
+<p>Viewed as a function of <span class="math inline">\(\mathbf{w}\)</span>, <span class="math inline">\(\mathcal{L}(\mathbf{w}; y_i)\)</span> measures how likely a given parameter vector <span class="math inline">\(\mathbf{w}\)</span> is to have generated the observed data point <span class="math inline">\(y_i\)</span>. This is the <strong>likelihood function</strong>.</p>
+<section id="maximum-likelihood-estimation-mle" class="level3">
+<h3 class="anchored" data-anchor-id="maximum-likelihood-estimation-mle">Maximum Likelihood Estimation (MLE)</h3>
+<p>Given <span class="math inline">\(n\)</span> independent and identically distributed (i.i.d.) observations, the joint likelihood across the entire dataset is the product of individual likelihoods:</p>
+<p><span class="math display">\[
+\mathcal{L}(\mathbf{w}; \mathbf{y}) = \prod_{i=1}^{n}\mathcal{L}(\mathbf{w}; y_i) = \frac{1}{(2\pi)^{n/2}\sigma^n}\exp\left(-\frac{1}{2\sigma^2}\sum_{i=1}^{n}(y_i - \mathbf{x}_i\mathbf{w})^2\right)
+\]</span></p>
+<p>Because the natural logarithm is strictly monotonically increasing, maximizing the log-likelihood yields the exact same optimal <span class="math inline">\(\mathbf{w}\)</span> while simplifying the algebra:</p>
+<p><span class="math display">\[
+\ln \mathcal{L}(\mathbf{w}; \mathbf{y}) = \text{Const.} - \frac{1}{2\sigma^2}\sum_{i=1}^{n}(y_i - \mathbf{x}_i\mathbf{w})^2 = \text{Const.} - \frac{n}{2\sigma^2}R_{\text{emp}}
+\]</span></p>
+<p>Setting <span class="math inline">\(\frac{\partial}{\partial \mathbf{w}}\ln \mathcal{L}(\mathbf{w}; \mathbf{y}) = \mathbf{0}\)</span> recovers the <strong>Maximum Likelihood (ML)</strong> estimate:</p>
+<p><span class="math display">\[
+\widehat{\mathbf{w}}_{\text{ML}} = (\mathbf{X}^T\mathbf{X})^{-1}\mathbf{X}^T\mathbf{y}
+\]</span></p>
+<p>Thus, ordinary least-squares regression is mathematically identical to Maximum Likelihood Estimation under the assumption of Gaussian-distributed noise.</p>
+<hr>
+</section>
+</section>
+<section id="regularization-in-the-bayesian-sense" class="level2">
+<h2 class="anchored" data-anchor-id="regularization-in-the-bayesian-sense">Regularization in the Bayesian Sense</h2>
+<p>In Ridge and LASSO regression, we imposed constraints (<span class="math inline">\(\lVert\mathbf{w}\rVert_2^2 \leq \frac{1}{\lambda}\)</span> and <span class="math inline">\(\lVert\mathbf{w}\rVert_1 \leq \frac{1}{\lambda}\)</span>) reflecting our belief that the weights should remain small. Probability theory already gives us a formal framework for encoding prior beliefs about parameters: <strong>Bayes’ Theorem</strong>.</p>
+<p><span class="math display">\[
+\text{Posterior} = \frac{\text{Likelihood} \times \text{Prior}}{\text{Evidence}} \implies p(\mathbf{w} \mid \mathbf{y}) = \frac{p(\mathbf{y} \mid \mathbf{w}) p(\mathbf{w})}{\int p(\mathbf{y} \mid \mathbf{w}) p(\mathbf{w})\,d\mathbf{w}}
+\]</span></p>
+<p>Here, <span class="math inline">\(p(\mathbf{y} \mid \mathbf{w})\)</span> is the likelihood of observing the data given <span class="math inline">\(\mathbf{w}\)</span>, <span class="math inline">\(p(\mathbf{w})\)</span> is our prior distribution over the parameters, and the denominator is a normalizing constant independent of <span class="math inline">\(\mathbf{w}\)</span>.</p>
+<p>Suppose we place a zero-mean isotropic Gaussian prior on <span class="math inline">\(\mathbf{w}\)</span>, i.e., <span class="math inline">\(\mathbf{w} \sim \mathcal{N}(\mathbf{0}, \sigma_w^2\mathbf{I})\)</span>:</p>
+<p><span class="math display">\[
+\begin{aligned}
+p(\mathbf{w}) &amp;= \prod_{j=1}^{p} p(w_j) \\
+&amp;= \prod_{j=1}^{p} \frac{1}{\sqrt{2\pi}\sigma_w} \exp\left(-\frac{w_j^2}{2\sigma_w^2}\right) \\
+&amp;= \frac{1}{(2\pi)^{p/2}\sigma_w^p} \exp\left(-\frac{1}{2\sigma_w^2}\sum_{j=1}^{p} w_j^2\right) \\
+&amp;= \frac{1}{(2\pi)^{p/2}\sigma_w^p} \exp\left(-\frac{1}{2\sigma_w^2}\lVert\mathbf{w}\rVert_2^2\right)
+\end{aligned}
+\]</span></p>
+<p>Multiplying this Gaussian prior by our Gaussian likelihood yields a posterior proportional to:</p>
+<p><span class="math display">\[
+\begin{aligned}
+p(\mathbf{w} \mid \mathbf{y}) &amp;\propto \exp\left(-\frac{1}{2\sigma^2}\lVert\mathbf{y} - \mathbf{X}\mathbf{w}\rVert_2^2\right)\exp\left(-\frac{1}{2\sigma_w^2}\lVert\mathbf{w}\rVert_2^2\right) \\
+&amp;= \exp\left(-\frac{1}{2\sigma^2}\lVert\mathbf{y} - \mathbf{X}\mathbf{w}\rVert_2^2 - \frac{1}{2\sigma_w^2}\lVert\mathbf{w}\rVert_2^2\right)
+\end{aligned}
+\]</span></p>
+<p>Maximizing this posterior gives the <strong>Maximum A Posteriori (MAP)</strong> estimate:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\widehat{\mathbf{w}}_{\text{MAP}} &amp;= \underset{\mathbf{w}}{\arg\max} \; p(\mathbf{w} \mid \mathbf{y}) \\
+&amp;= \underset{\mathbf{w}}{\arg\min} \; \left(\frac{1}{2\sigma^2}\lVert\mathbf{y} - \mathbf{X}\mathbf{w}\rVert_2^2 + \frac{1}{2\sigma_w^2}\lVert\mathbf{w}\rVert_2^2\right) \\
+&amp;= \underset{\mathbf{w}}{\arg\min} \; \left(\lVert\mathbf{y} - \mathbf{X}\mathbf{w}\rVert_2^2 + \frac{\sigma^2}{\sigma_w^2}\lVert\mathbf{w}\rVert_2^2\right) \\
+&amp;= \left(\mathbf{X}^T\mathbf{X} + \frac{\sigma^2}{\sigma_w^2}\mathbf{I}\right)^{-1}\mathbf{X}^T\mathbf{y}
+\end{aligned}
+\]</span></p>
+<p>Compare <span class="math inline">\(\widehat{\mathbf{w}}_{\text{MAP}}\)</span> directly with <span class="math inline">\(\widehat{\mathbf{w}}_{\text{reg}}\)</span>. They are identical when we set:</p>
+<p><span class="math display">\[
+\lambda = \frac{\sigma^2}{\sigma_w^2}
+\]</span></p>
+<p>This reveals a deep connection: the regularization strength <span class="math inline">\(\lambda\)</span> is the ratio of data noise variance (<span class="math inline">\(\sigma^2\)</span>) to prior variance (<span class="math inline">\(\sigma_w^2\)</span>). If you hold strong prior certainty that weights should be near zero, <span class="math inline">\(\sigma_w^2\)</span> is small, making <span class="math inline">\(\lambda\)</span> large and enforcing aggressive regularization. Conversely, a wide prior (large <span class="math inline">\(\sigma_w^2\)</span>) yields a small <span class="math inline">\(\lambda\)</span>, allowing the model to follow the observed data closely.</p>
+<blockquote class="blockquote">
+<p><strong>[Insert Prior vs.&nbsp;Likelihood Deflection Image Here: <code>![MAP vs MLE deflection](map-mle-deflection.png)</code>]</strong></p>
+</blockquote>
+<p>Similarly, placing a <strong>Laplace prior</strong> on the weights:</p>
+<p><span class="math display">\[
+p(\mathbf{w}) = \frac{1}{(2b)^p}\exp\left(-\frac{1}{b}\lVert\mathbf{w}\rVert_1\right)
+\]</span></p>
+<p>leads directly to <strong>LASSO regression</strong> via MAP estimation (which you can verify using sub-gradients). More broadly, whenever you introduce a prior in generative modeling—or apply techniques like dropout or weight decay in deep neural networks—you are implicitly performing regularization.</p>
+<hr>
+</section>
+<section id="online-learning-with-bayes-theorem" class="level2">
+<h2 class="anchored" data-anchor-id="online-learning-with-bayes-theorem">Online Learning with Bayes’ Theorem</h2>
+<p>Another remarkable property of Bayesian modeling is that it naturally supports <strong>online (sequential) learning</strong>. Because <span class="math inline">\(\text{Posterior} \propto \text{Likelihood} \times \text{Prior}\)</span>, the posterior distribution computed after observing the first batch of data becomes the updated prior for the next incoming batch.</p>
+<blockquote class="blockquote">
+<p><strong>[Insert Online Learning Batch 1–5 Image Here: <code>![Online learning first five batches](online-bayes-1.png)</code>]</strong></p>
+</blockquote>
+<blockquote class="blockquote">
+<p><strong>[Insert Online Learning Subsequent Batches Image Here: <code>![Online learning subsequent batches](online-bayes-2.png)</code>]</strong></p>
+</blockquote>
+<p>As shown across sequential data batches, individual Maximum Likelihood estimates (the red peaks) fluctuate wildly from batch to batch—a classic sign of overfitting to noisy samples. By contrast, the MAP estimates (the green posterior peaks) stabilize quickly because the accumulated prior anchors the model against transient noise.</p>
+<hr>
+</section>
+<section id="practical-illustration-polynomial-regression" class="level2">
+<h2 class="anchored" data-anchor-id="practical-illustration-polynomial-regression">Practical Illustration: Polynomial Regression</h2>
+<p>Consider a <span class="math inline">\(p\)</span>-th order polynomial regression model:</p>
+<p><span class="math display">\[
+f_{\mathbf{w}}(x) = x w_1 + x^2 w_2 + \dots + x^p w_p
+\]</span></p>
+<p>Increasing the polynomial degree <span class="math inline">\(p\)</span> increases model flexibility, allowing the curve to pass through nearly every training point. However, unregularized high-degree polynomials oscillate wildly between points and fail to generalize.</p>
+<blockquote class="blockquote">
+<p><strong>[Insert Unregularized Polynomial Fit Image Here: <code>![Unregularized polynomial regression](poly-unregularized.png)</code>]</strong></p>
+</blockquote>
+<p>Applying <span class="math inline">\(\ell_2\)</span>-regularization (Ridge Regression) penalizes large polynomial coefficients, producing a smooth curve that captures the underlying trend without overfitting the noise.</p>
+<blockquote class="blockquote">
+<p><strong>[Insert Regularized Polynomial Fit Image Here: <code>![Regularized polynomial regression](poly-regularized.png)</code>]</strong></p>
+</blockquote>
+<hr>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>In this post, we bridged the algebraic and Bayesian interpretations of regularization in linear regression. What begins algebraically as a numerical safeguard to invert a rank-deficient matrix <span class="math inline">\(\mathbf{X}^T\mathbf{X}\)</span> turns out to be mathematically equivalent to Maximum A Posteriori (MAP) estimation under a Gaussian prior. Recognizing this equivalence not only clarifies how hyperparameters like <span class="math inline">\(\lambda\)</span> balance data noise against prior certainty, but also unlocks sequential online learning and principled defenses against overfitting.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/santgiit\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Santosh Yadav. All Rights Reserved.</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item compact">
+    <a class="nav-link" href="../../index.xml">
+      <i class="bi bi-rss" role="img">
+</i> 
+    </a>
+  </li>  
+</ul>
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

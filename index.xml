@@ -503,5 +503,141 @@
   <guid>https://santgiit.github.io/posts/optimizers-in-ml/</guid>
   <pubDate>Mon, 28 Dec 2026 18:30:00 GMT</pubDate>
 </item>
+<item>
+  <title>Regularization in Linear Regression: An Algebraic and Bayesian Perspective</title>
+  <dc:creator>Santosh Yadav</dc:creator>
+  <link>https://santgiit.github.io/posts/regularization-bayesian-perspective/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+
+<p>In various applications—such as housing price prediction—we are given features of existing houses alongside their true prices, and we must choose a function or model that accurately estimates the price of a brand-new house it has never seen before. Tasks of this nature are formulated as a regression problem, which we define mathematically below.</p>
+<section id="the-regression-problem" class="level2">
+<h2 class="anchored" data-anchor-id="the-regression-problem">The Regression Problem</h2>
+<p>Assume a dataset <img src="https://latex.codecogs.com/png.latex?%5Cmathcal%7BD%7D%20%5Cequiv%20%5C%7B%5Cmathbf%7Bx%7D_i,%20y_i%5C%7D_%7Bi=1%7D%5E%7Bn%7D">, where <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7Bx%7D_i"> is a point in the domain <img src="https://latex.codecogs.com/png.latex?%5Cmathbb%7BR%7D%5Ep"> and <img src="https://latex.codecogs.com/png.latex?y_i"> is the corresponding target in the range <img src="https://latex.codecogs.com/png.latex?%5Cmathbb%7BR%7D">. Given this dataset, the goal of regression is to find a mapping <img src="https://latex.codecogs.com/png.latex?f:%20%5Cmathbb%7BR%7D%5Ep%20%5Crightarrow%20%5Cmathbb%7BR%7D"> that minimizes the exact expected risk:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AR_%7B%5Ctext%7Bexa%7D%7D%20=%20%5Cmathbb%7BE%7D%5Cleft%5C%7B(f(%5Cmathbf%7Bx%7D)%20-%20y)%5E2%5Cright%5C%7D%0A"></p>
+<p>However, because we do not know the true joint probability distribution <img src="https://latex.codecogs.com/png.latex?p(%5Cmathbf%7Bx%7D,%20y)%20=%20p(x_1,%20x_2,%20%5Cdots,%20x_p,%20y)">, computing this expectation directly is impossible. Instead, we define an empirical risk that can be computed directly from our dataset:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0AR_%7B%5Ctext%7Bemp%7D%7D%20=%20%5Cfrac%7B1%7D%7Bn%7D%5Csum_%7Bi=1%7D%5E%7Bn%7D(f(%5Cmathbf%7Bx%7D_i)%20-%20y_i)%5E2%0A"></p>
+<p>This immediately raises a critical question: how close is <img src="https://latex.codecogs.com/png.latex?R_%7B%5Ctext%7Bemp%7D%7D"> to <img src="https://latex.codecogs.com/png.latex?R_%7B%5Ctext%7Bexa%7D%7D">? A mathematically rigorous answer lies in statistical learning theory and is beyond the scope of this post. For now, assume we have a sufficiently large dataset (<img src="https://latex.codecogs.com/png.latex?n%20%5Cgg%20p">), impose mild restrictions on the function class <img src="https://latex.codecogs.com/png.latex?f(%5Ccdot)">, and observe samples <img src="https://latex.codecogs.com/png.latex?(%5Cmathbf%7Bx%7D_i,%20y_i)"> independently. Under these conditions, <img src="https://latex.codecogs.com/png.latex?R_%7B%5Ctext%7Bemp%7D%7D"> serves as a reliable proxy for <img src="https://latex.codecogs.com/png.latex?R_%7B%5Ctext%7Bexa%7D%7D">.</p>
+<p>One natural candidate satisfying these restrictions is the class of linear functions (linear in the unknown parameters):</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0Af_%7B%5Cmathbf%7Bw%7D%7D(%5Cmathbf%7Bx%7D)%20=%20x_1%20w_1%20+%20x_2%20w_2%20+%20%5Cdots%20+%20x_p%20w_p%20=%20%5Cmathbf%7Bx%7D%5Cmathbf%7Bw%7D%0A"></p>
+<p>The corresponding model is <strong>Linear Regression</strong>. Notice that the resulting empirical risk <img src="https://latex.codecogs.com/png.latex?%5ClVert%5Cmathbf%7BX%7D%5Cmathbf%7Bw%7D%20-%20%5Cmathbf%7By%7D%5CrVert_2%5E2">—written in matrix-vector form using the <img src="https://latex.codecogs.com/png.latex?%5Cell_2">-norm <img src="https://latex.codecogs.com/png.latex?%5ClVert%5Ccdot%5CrVert_2">—is a convex function. Mathematically, finding the optimal weights becomes a convex optimization problem:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cwidehat%7B%5Cmathbf%7Bw%7D%7D%20=%20%5Cunderset%7B%5Cmathbf%7Bw%7D%7D%7B%5Carg%5Cmin%7D%20%5C;%20R_%7B%5Ctext%7Bemp%7D%7D%20=%20%5Cunderset%7B%5Cmathbf%7Bw%7D%7D%7B%5Carg%5Cmin%7D%20%5C;%20%5ClVert%5Cmathbf%7BX%7D%5Cmathbf%7Bw%7D%20-%20%5Cmathbf%7By%7D%5CrVert_2%5E2%0A"></p>
+<p>Because the objective is convex and differentiable, we obtain the global minimum by setting its first-order derivative with respect to <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7Bw%7D"> to zero:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cwidehat%7B%5Cmathbf%7Bw%7D%7D%20=%20(%5Cmathbf%7BX%7D%5ET%5Cmathbf%7BX%7D)%5E%7B-1%7D%5Cmathbf%7BX%7D%5ET%5Cmathbf%7By%7D%0A"></p>
+<p>This is the classic <strong>least-squares (LS)</strong> solution. Using <img src="https://latex.codecogs.com/png.latex?%5Cwidehat%7B%5Cmathbf%7Bw%7D%7D">, we can predict <img src="https://latex.codecogs.com/png.latex?%5Chat%7By%7D_i%20=%20%5Cmathbf%7Bx%7D_i%5Cwidehat%7B%5Cmathbf%7Bw%7D%7D"> for any unseen feature vector <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7Bx%7D_i%20%5Cnotin%20%5Cmathcal%7BD%7D">, enabling us to estimate the price of any new house in the locality.</p>
+<p>How confident can we be in this prediction when the model never saw the house’s actual price during training? When our modeling assumptions hold and estimation error is minimal, the predicted price will sit close to the true price. This ability to perform well on unseen data is called <strong>generalizability</strong>. How do we ensure a model generalizes well? That is the central question of this article.</p>
+<hr>
+</section>
+<section id="regularization-in-the-algebraic-sense" class="level2">
+<h2 class="anchored" data-anchor-id="regularization-in-the-algebraic-sense">Regularization in the Algebraic Sense</h2>
+<p>Examine the <img src="https://latex.codecogs.com/png.latex?(%5Cmathbf%7BX%7D%5ET%5Cmathbf%7BX%7D)%5E%7B-1%7D"> term in the least-squares solution. From linear algebra, a matrix inverse exists only if all of its columns (and rows) are linearly independent—meaning the matrix must be <strong>full rank</strong>.</p>
+<p>Let <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7BZ%7D%20=%20%5Cmathbf%7BX%7D%5ET%5Cmathbf%7BX%7D">. We can inspect its rank via <strong>Eigenvalue Decomposition (EVD)</strong>, writing <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7BZ%7D%20=%20%5Cmathbf%7BV%7D%5Cmathbf%7BE%7D%5Cmathbf%7BV%7D%5ET">, where <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7BE%7D"> is a diagonal matrix of eigenvalues and <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7BV%7D"> is an orthogonal matrix (<img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7BV%7D%5Cmathbf%7BV%7D%5ET%20=%20%5Cmathbf%7BI%7D">, so <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7BV%7D%5E%7B-1%7D%20=%20%5Cmathbf%7BV%7D%5ET">) whose columns are the corresponding eigenvectors. Since the number of non-zero eigenvalues equals the rank of the matrix, we can express <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7BZ%7D%5E%7B-1%7D"> as:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cmathbf%7BZ%7D%5E%7B-1%7D%20=%20%5Cmathbf%7BV%7D%0A%5Cbegin%7Bbmatrix%7D%0A%5Cfrac%7B1%7D%7Be_1%7D%20&amp;%200%20&amp;%200%20&amp;%20%5Ccdots%20&amp;%200%20%5C%5C%0A0%20&amp;%20%5Cfrac%7B1%7D%7Be_2%7D%20&amp;%200%20&amp;%20%5Ccdots%20&amp;%200%20%5C%5C%0A%5Cvdots%20&amp;%20%5Cvdots%20&amp;%20%5Cvdots%20&amp;%20%5Cddots%20&amp;%20%5Cvdots%20%5C%5C%0A0%20&amp;%200%20&amp;%200%20&amp;%20%5Ccdots%20&amp;%20%5Cfrac%7B1%7D%7Be_p%7D%0A%5Cend%7Bbmatrix%7D%0A%5Cmathbf%7BV%7D%5ET%0A"></p>
+<p>Notice the numerical disaster if any eigenvalue <img src="https://latex.codecogs.com/png.latex?e_i"> in <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7BE%7D"> is zero (a division-by-zero error that occurs whenever <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7BX%7D%5ET%5Cmathbf%7BX%7D"> is rank-deficient). What is the practical workaround? A clever mathematical trick: replace <img src="https://latex.codecogs.com/png.latex?%5Cfrac%7B1%7D%7B0%7D"> with <img src="https://latex.codecogs.com/png.latex?%5Cfrac%7B1%7D%7B0%20+%20%5Clambda%7D">, where <img src="https://latex.codecogs.com/png.latex?%5Clambda%20%3E%200"> is a small constant chosen to prevent division by zero without severely distorting the eigenvalue spectrum:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cmathbf%7BZ%7D%5E%7B-1%7D%20%5Capprox%20%5Cmathbf%7BV%7D%0A%5Cbegin%7Bbmatrix%7D%0A%5Cfrac%7B1%7D%7Be_1%20+%20%5Clambda%7D%20&amp;%200%20&amp;%200%20&amp;%20%5Ccdots%20&amp;%200%20%5C%5C%0A0%20&amp;%20%5Cfrac%7B1%7D%7Be_2%20+%20%5Clambda%7D%20&amp;%200%20&amp;%20%5Ccdots%20&amp;%200%20%5C%5C%0A%5Cvdots%20&amp;%20%5Cvdots%20&amp;%20%5Cvdots%20&amp;%20%5Cddots%20&amp;%20%5Cvdots%20%5C%5C%0A0%20&amp;%200%20&amp;%200%20&amp;%20%5Ccdots%20&amp;%20%5Cfrac%7B1%7D%7Be_p%20+%20%5Clambda%7D%0A%5Cend%7Bbmatrix%7D%0A%5Cmathbf%7BV%7D%5ET%20=%20(%5Cmathbf%7BZ%7D%20+%20%5Clambda%5Cmathbf%7BI%7D)%5E%7B-1%7D%0A"></p>
+<p>In machine learning, this technique is known as <strong>regularization</strong>, yielding the <strong>regularized least-squares</strong> solution:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cwidehat%7B%5Cmathbf%7Bw%7D%7D_%7B%5Ctext%7Breg%7D%7D%20=%20(%5Cmathbf%7BX%7D%5ET%5Cmathbf%7BX%7D%20+%20%5Clambda%5Cmathbf%7BI%7D)%5E%7B-1%7D%5Cmathbf%7BX%7D%5ET%5Cmathbf%7By%7D%0A"></p>
+<p>Working backward, what optimization problem produces this exact closed-form solution? By taking the derivative and setting it to zero, you can verify that it solves the following penalized objective:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cwidehat%7B%5Cmathbf%7Bw%7D%7D_%7B%5Ctext%7Breg%7D%7D%20=%20%5Cunderset%7B%5Cmathbf%7Bw%7D%7D%7B%5Carg%5Cmin%7D%20%5C;%20%5ClVert%5Cmathbf%7BX%7D%5Cmathbf%7Bw%7D%20-%20%5Cmathbf%7By%7D%5CrVert_2%5E2%20+%20%5Clambda%5ClVert%5Cmathbf%7Bw%7D%5CrVert_2%5E2%0A"></p>
+<p>This shows that adding <img src="https://latex.codecogs.com/png.latex?%5Clambda%5Cmathbf%7BI%7D"> algebraically is equivalent to placing an <img src="https://latex.codecogs.com/png.latex?%5Cell_2">-norm constraint on the coefficient vector <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7Bw%7D">—a formulation called <strong>Ridge Regression</strong>. Geometrically, <img src="https://latex.codecogs.com/png.latex?%5Clambda"> controls the radius of an <img src="https://latex.codecogs.com/png.latex?%5Cell_2">-norm ball centered at the origin, pulling the optimal solution inside that boundary while minimizing empirical error.</p>
+<blockquote class="blockquote">
+<p><strong>[Insert Ridge vs.&nbsp;LASSO Contour Plot Image Here: <code>![Ridge and LASSO norm balls](ridge-lasso-contours.png)</code>]</strong></p>
+</blockquote>
+<p>Why do we favor the <img src="https://latex.codecogs.com/png.latex?%5Cell_2">-norm? Primarily because it remains smooth and convex, yielding the clean closed-form solution above. However, we can use other norms as well. Constraining the weights with an <img src="https://latex.codecogs.com/png.latex?%5Cell_1">-norm gives <strong>LASSO Regression</strong>:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cwidehat%7B%5Cmathbf%7Bw%7D%7D_%7B%5Ctext%7Breg%7D%7D%20=%20%5Cunderset%7B%5Cmathbf%7Bw%7D%7D%7B%5Carg%5Cmin%7D%20%5C;%20%5ClVert%5Cmathbf%7BX%7D%5Cmathbf%7Bw%7D%20-%20%5Cmathbf%7By%7D%5CrVert_2%5E2%20+%20%5Clambda%5ClVert%5Cmathbf%7Bw%7D%5CrVert_1%0A"></p>
+<p>Because the <img src="https://latex.codecogs.com/png.latex?%5Cell_1">-norm ball has sharp corners along the coordinate axes, LASSO forces many coefficients to become exactly zero, producing sparse models. Although the <img src="https://latex.codecogs.com/png.latex?%5Cell_1">-norm is not differentiable at zero, efficient iterative algorithms exist to solve it.</p>
+<hr>
+</section>
+<section id="regression-in-the-probabilistic-sense" class="level2">
+<h2 class="anchored" data-anchor-id="regression-in-the-probabilistic-sense">Regression in the Probabilistic Sense</h2>
+<p>Having seen these algebraic techniques, a natural philosophical question arises: why should we trust a solution that deliberately deviates from the exact minimum of our empirical error? To understand the rationale, let’s examine why we chose squared error in the first place.</p>
+<p>Assume the estimation error <img src="https://latex.codecogs.com/png.latex?%5Cxi_i%20=%20%5Cmathbf%7Bx%7D_i%5Cmathbf%7Bw%7D%20-%20y_i"> is a random variable drawn from a parametric probability density function (PDF). Ideally, this distribution should assign the highest probability to zero error (<img src="https://latex.codecogs.com/png.latex?%5Cxi_i%20=%200">) and symmetrically decaying probabilities to larger errors, whether positive or negative.</p>
+<blockquote class="blockquote">
+<p><strong>[Insert Candidate Error PDFs Image Here: <code>![Candidate error distributions](error-pdfs.png)</code>]</strong></p>
+</blockquote>
+<p>A one-sided distribution fails because errors can be negative, and a sharp distribution like Laplace is non-differentiable at zero. A smooth, symmetric bell curve—the <strong>univariate Gaussian (Normal) distribution</strong>—satisfies both criteria:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0Ap(%5Cxi_i;%200,%20%5Csigma)%20=%20%5Cfrac%7B1%7D%7B%5Csqrt%7B2%5Cpi%7D%5Csigma%7D%5Cexp%5Cleft(-%5Cfrac%7B%5Cxi_i%5E2%7D%7B2%5Csigma%5E2%7D%5Cright)%0A"></p>
+<p>Assuming the noise variance <img src="https://latex.codecogs.com/png.latex?%5Csigma%5E2"> is known, we can rewrite this density in terms of the target <img src="https://latex.codecogs.com/png.latex?y_i">:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0Ap(y_i;%20%5Cmathbf%7Bx%7D_i%5Cmathbf%7Bw%7D,%20%5Csigma)%20=%20%5Cfrac%7B1%7D%7B%5Csqrt%7B2%5Cpi%7D%5Csigma%7D%5Cexp%5Cleft(-%5Cfrac%7B(y_i%20-%20%5Cmathbf%7Bx%7D_i%5Cmathbf%7Bw%7D)%5E2%7D%7B2%5Csigma%5E2%7D%5Cright)%20%5Cequiv%20%5Cmathcal%7BL%7D(%5Cmathbf%7Bw%7D;%20y_i)%0A"></p>
+<p>Viewed as a function of <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7Bw%7D">, <img src="https://latex.codecogs.com/png.latex?%5Cmathcal%7BL%7D(%5Cmathbf%7Bw%7D;%20y_i)"> measures how likely a given parameter vector <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7Bw%7D"> is to have generated the observed data point <img src="https://latex.codecogs.com/png.latex?y_i">. This is the <strong>likelihood function</strong>.</p>
+<section id="maximum-likelihood-estimation-mle" class="level3">
+<h3 class="anchored" data-anchor-id="maximum-likelihood-estimation-mle">Maximum Likelihood Estimation (MLE)</h3>
+<p>Given <img src="https://latex.codecogs.com/png.latex?n"> independent and identically distributed (i.i.d.) observations, the joint likelihood across the entire dataset is the product of individual likelihoods:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cmathcal%7BL%7D(%5Cmathbf%7Bw%7D;%20%5Cmathbf%7By%7D)%20=%20%5Cprod_%7Bi=1%7D%5E%7Bn%7D%5Cmathcal%7BL%7D(%5Cmathbf%7Bw%7D;%20y_i)%20=%20%5Cfrac%7B1%7D%7B(2%5Cpi)%5E%7Bn/2%7D%5Csigma%5En%7D%5Cexp%5Cleft(-%5Cfrac%7B1%7D%7B2%5Csigma%5E2%7D%5Csum_%7Bi=1%7D%5E%7Bn%7D(y_i%20-%20%5Cmathbf%7Bx%7D_i%5Cmathbf%7Bw%7D)%5E2%5Cright)%0A"></p>
+<p>Because the natural logarithm is strictly monotonically increasing, maximizing the log-likelihood yields the exact same optimal <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7Bw%7D"> while simplifying the algebra:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cln%20%5Cmathcal%7BL%7D(%5Cmathbf%7Bw%7D;%20%5Cmathbf%7By%7D)%20=%20%5Ctext%7BConst.%7D%20-%20%5Cfrac%7B1%7D%7B2%5Csigma%5E2%7D%5Csum_%7Bi=1%7D%5E%7Bn%7D(y_i%20-%20%5Cmathbf%7Bx%7D_i%5Cmathbf%7Bw%7D)%5E2%20=%20%5Ctext%7BConst.%7D%20-%20%5Cfrac%7Bn%7D%7B2%5Csigma%5E2%7DR_%7B%5Ctext%7Bemp%7D%7D%0A"></p>
+<p>Setting <img src="https://latex.codecogs.com/png.latex?%5Cfrac%7B%5Cpartial%7D%7B%5Cpartial%20%5Cmathbf%7Bw%7D%7D%5Cln%20%5Cmathcal%7BL%7D(%5Cmathbf%7Bw%7D;%20%5Cmathbf%7By%7D)%20=%20%5Cmathbf%7B0%7D"> recovers the <strong>Maximum Likelihood (ML)</strong> estimate:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cwidehat%7B%5Cmathbf%7Bw%7D%7D_%7B%5Ctext%7BML%7D%7D%20=%20(%5Cmathbf%7BX%7D%5ET%5Cmathbf%7BX%7D)%5E%7B-1%7D%5Cmathbf%7BX%7D%5ET%5Cmathbf%7By%7D%0A"></p>
+<p>Thus, ordinary least-squares regression is mathematically identical to Maximum Likelihood Estimation under the assumption of Gaussian-distributed noise.</p>
+<hr>
+</section>
+</section>
+<section id="regularization-in-the-bayesian-sense" class="level2">
+<h2 class="anchored" data-anchor-id="regularization-in-the-bayesian-sense">Regularization in the Bayesian Sense</h2>
+<p>In Ridge and LASSO regression, we imposed constraints (<img src="https://latex.codecogs.com/png.latex?%5ClVert%5Cmathbf%7Bw%7D%5CrVert_2%5E2%20%5Cleq%20%5Cfrac%7B1%7D%7B%5Clambda%7D"> and <img src="https://latex.codecogs.com/png.latex?%5ClVert%5Cmathbf%7Bw%7D%5CrVert_1%20%5Cleq%20%5Cfrac%7B1%7D%7B%5Clambda%7D">) reflecting our belief that the weights should remain small. Probability theory already gives us a formal framework for encoding prior beliefs about parameters: <strong>Bayes’ Theorem</strong>.</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7BPosterior%7D%20=%20%5Cfrac%7B%5Ctext%7BLikelihood%7D%20%5Ctimes%20%5Ctext%7BPrior%7D%7D%7B%5Ctext%7BEvidence%7D%7D%20%5Cimplies%20p(%5Cmathbf%7Bw%7D%20%5Cmid%20%5Cmathbf%7By%7D)%20=%20%5Cfrac%7Bp(%5Cmathbf%7By%7D%20%5Cmid%20%5Cmathbf%7Bw%7D)%20p(%5Cmathbf%7Bw%7D)%7D%7B%5Cint%20p(%5Cmathbf%7By%7D%20%5Cmid%20%5Cmathbf%7Bw%7D)%20p(%5Cmathbf%7Bw%7D)%5C,d%5Cmathbf%7Bw%7D%7D%0A"></p>
+<p>Here, <img src="https://latex.codecogs.com/png.latex?p(%5Cmathbf%7By%7D%20%5Cmid%20%5Cmathbf%7Bw%7D)"> is the likelihood of observing the data given <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7Bw%7D">, <img src="https://latex.codecogs.com/png.latex?p(%5Cmathbf%7Bw%7D)"> is our prior distribution over the parameters, and the denominator is a normalizing constant independent of <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7Bw%7D">.</p>
+<p>Suppose we place a zero-mean isotropic Gaussian prior on <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7Bw%7D">, i.e., <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7Bw%7D%20%5Csim%20%5Cmathcal%7BN%7D(%5Cmathbf%7B0%7D,%20%5Csigma_w%5E2%5Cmathbf%7BI%7D)">:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cbegin%7Baligned%7D%0Ap(%5Cmathbf%7Bw%7D)%20&amp;=%20%5Cprod_%7Bj=1%7D%5E%7Bp%7D%20p(w_j)%20%5C%5C%0A&amp;=%20%5Cprod_%7Bj=1%7D%5E%7Bp%7D%20%5Cfrac%7B1%7D%7B%5Csqrt%7B2%5Cpi%7D%5Csigma_w%7D%20%5Cexp%5Cleft(-%5Cfrac%7Bw_j%5E2%7D%7B2%5Csigma_w%5E2%7D%5Cright)%20%5C%5C%0A&amp;=%20%5Cfrac%7B1%7D%7B(2%5Cpi)%5E%7Bp/2%7D%5Csigma_w%5Ep%7D%20%5Cexp%5Cleft(-%5Cfrac%7B1%7D%7B2%5Csigma_w%5E2%7D%5Csum_%7Bj=1%7D%5E%7Bp%7D%20w_j%5E2%5Cright)%20%5C%5C%0A&amp;=%20%5Cfrac%7B1%7D%7B(2%5Cpi)%5E%7Bp/2%7D%5Csigma_w%5Ep%7D%20%5Cexp%5Cleft(-%5Cfrac%7B1%7D%7B2%5Csigma_w%5E2%7D%5ClVert%5Cmathbf%7Bw%7D%5CrVert_2%5E2%5Cright)%0A%5Cend%7Baligned%7D%0A"></p>
+<p>Multiplying this Gaussian prior by our Gaussian likelihood yields a posterior proportional to:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cbegin%7Baligned%7D%0Ap(%5Cmathbf%7Bw%7D%20%5Cmid%20%5Cmathbf%7By%7D)%20&amp;%5Cpropto%20%5Cexp%5Cleft(-%5Cfrac%7B1%7D%7B2%5Csigma%5E2%7D%5ClVert%5Cmathbf%7By%7D%20-%20%5Cmathbf%7BX%7D%5Cmathbf%7Bw%7D%5CrVert_2%5E2%5Cright)%5Cexp%5Cleft(-%5Cfrac%7B1%7D%7B2%5Csigma_w%5E2%7D%5ClVert%5Cmathbf%7Bw%7D%5CrVert_2%5E2%5Cright)%20%5C%5C%0A&amp;=%20%5Cexp%5Cleft(-%5Cfrac%7B1%7D%7B2%5Csigma%5E2%7D%5ClVert%5Cmathbf%7By%7D%20-%20%5Cmathbf%7BX%7D%5Cmathbf%7Bw%7D%5CrVert_2%5E2%20-%20%5Cfrac%7B1%7D%7B2%5Csigma_w%5E2%7D%5ClVert%5Cmathbf%7Bw%7D%5CrVert_2%5E2%5Cright)%0A%5Cend%7Baligned%7D%0A"></p>
+<p>Maximizing this posterior gives the <strong>Maximum A Posteriori (MAP)</strong> estimate:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cbegin%7Baligned%7D%0A%5Cwidehat%7B%5Cmathbf%7Bw%7D%7D_%7B%5Ctext%7BMAP%7D%7D%20&amp;=%20%5Cunderset%7B%5Cmathbf%7Bw%7D%7D%7B%5Carg%5Cmax%7D%20%5C;%20p(%5Cmathbf%7Bw%7D%20%5Cmid%20%5Cmathbf%7By%7D)%20%5C%5C%0A&amp;=%20%5Cunderset%7B%5Cmathbf%7Bw%7D%7D%7B%5Carg%5Cmin%7D%20%5C;%20%5Cleft(%5Cfrac%7B1%7D%7B2%5Csigma%5E2%7D%5ClVert%5Cmathbf%7By%7D%20-%20%5Cmathbf%7BX%7D%5Cmathbf%7Bw%7D%5CrVert_2%5E2%20+%20%5Cfrac%7B1%7D%7B2%5Csigma_w%5E2%7D%5ClVert%5Cmathbf%7Bw%7D%5CrVert_2%5E2%5Cright)%20%5C%5C%0A&amp;=%20%5Cunderset%7B%5Cmathbf%7Bw%7D%7D%7B%5Carg%5Cmin%7D%20%5C;%20%5Cleft(%5ClVert%5Cmathbf%7By%7D%20-%20%5Cmathbf%7BX%7D%5Cmathbf%7Bw%7D%5CrVert_2%5E2%20+%20%5Cfrac%7B%5Csigma%5E2%7D%7B%5Csigma_w%5E2%7D%5ClVert%5Cmathbf%7Bw%7D%5CrVert_2%5E2%5Cright)%20%5C%5C%0A&amp;=%20%5Cleft(%5Cmathbf%7BX%7D%5ET%5Cmathbf%7BX%7D%20+%20%5Cfrac%7B%5Csigma%5E2%7D%7B%5Csigma_w%5E2%7D%5Cmathbf%7BI%7D%5Cright)%5E%7B-1%7D%5Cmathbf%7BX%7D%5ET%5Cmathbf%7By%7D%0A%5Cend%7Baligned%7D%0A"></p>
+<p>Compare <img src="https://latex.codecogs.com/png.latex?%5Cwidehat%7B%5Cmathbf%7Bw%7D%7D_%7B%5Ctext%7BMAP%7D%7D"> directly with <img src="https://latex.codecogs.com/png.latex?%5Cwidehat%7B%5Cmathbf%7Bw%7D%7D_%7B%5Ctext%7Breg%7D%7D">. They are identical when we set:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Clambda%20=%20%5Cfrac%7B%5Csigma%5E2%7D%7B%5Csigma_w%5E2%7D%0A"></p>
+<p>This reveals a deep connection: the regularization strength <img src="https://latex.codecogs.com/png.latex?%5Clambda"> is the ratio of data noise variance (<img src="https://latex.codecogs.com/png.latex?%5Csigma%5E2">) to prior variance (<img src="https://latex.codecogs.com/png.latex?%5Csigma_w%5E2">). If you hold strong prior certainty that weights should be near zero, <img src="https://latex.codecogs.com/png.latex?%5Csigma_w%5E2"> is small, making <img src="https://latex.codecogs.com/png.latex?%5Clambda"> large and enforcing aggressive regularization. Conversely, a wide prior (large <img src="https://latex.codecogs.com/png.latex?%5Csigma_w%5E2">) yields a small <img src="https://latex.codecogs.com/png.latex?%5Clambda">, allowing the model to follow the observed data closely.</p>
+<blockquote class="blockquote">
+<p><strong>[Insert Prior vs.&nbsp;Likelihood Deflection Image Here: <code>![MAP vs MLE deflection](map-mle-deflection.png)</code>]</strong></p>
+</blockquote>
+<p>Similarly, placing a <strong>Laplace prior</strong> on the weights:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0Ap(%5Cmathbf%7Bw%7D)%20=%20%5Cfrac%7B1%7D%7B(2b)%5Ep%7D%5Cexp%5Cleft(-%5Cfrac%7B1%7D%7Bb%7D%5ClVert%5Cmathbf%7Bw%7D%5CrVert_1%5Cright)%0A"></p>
+<p>leads directly to <strong>LASSO regression</strong> via MAP estimation (which you can verify using sub-gradients). More broadly, whenever you introduce a prior in generative modeling—or apply techniques like dropout or weight decay in deep neural networks—you are implicitly performing regularization.</p>
+<hr>
+</section>
+<section id="online-learning-with-bayes-theorem" class="level2">
+<h2 class="anchored" data-anchor-id="online-learning-with-bayes-theorem">Online Learning with Bayes’ Theorem</h2>
+<p>Another remarkable property of Bayesian modeling is that it naturally supports <strong>online (sequential) learning</strong>. Because <img src="https://latex.codecogs.com/png.latex?%5Ctext%7BPosterior%7D%20%5Cpropto%20%5Ctext%7BLikelihood%7D%20%5Ctimes%20%5Ctext%7BPrior%7D">, the posterior distribution computed after observing the first batch of data becomes the updated prior for the next incoming batch.</p>
+<blockquote class="blockquote">
+<p><strong>[Insert Online Learning Batch 1–5 Image Here: <code>![Online learning first five batches](online-bayes-1.png)</code>]</strong></p>
+</blockquote>
+<blockquote class="blockquote">
+<p><strong>[Insert Online Learning Subsequent Batches Image Here: <code>![Online learning subsequent batches](online-bayes-2.png)</code>]</strong></p>
+</blockquote>
+<p>As shown across sequential data batches, individual Maximum Likelihood estimates (the red peaks) fluctuate wildly from batch to batch—a classic sign of overfitting to noisy samples. By contrast, the MAP estimates (the green posterior peaks) stabilize quickly because the accumulated prior anchors the model against transient noise.</p>
+<hr>
+</section>
+<section id="practical-illustration-polynomial-regression" class="level2">
+<h2 class="anchored" data-anchor-id="practical-illustration-polynomial-regression">Practical Illustration: Polynomial Regression</h2>
+<p>Consider a <img src="https://latex.codecogs.com/png.latex?p">-th order polynomial regression model:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0Af_%7B%5Cmathbf%7Bw%7D%7D(x)%20=%20x%20w_1%20+%20x%5E2%20w_2%20+%20%5Cdots%20+%20x%5Ep%20w_p%0A"></p>
+<p>Increasing the polynomial degree <img src="https://latex.codecogs.com/png.latex?p"> increases model flexibility, allowing the curve to pass through nearly every training point. However, unregularized high-degree polynomials oscillate wildly between points and fail to generalize.</p>
+<blockquote class="blockquote">
+<p><strong>[Insert Unregularized Polynomial Fit Image Here: <code>![Unregularized polynomial regression](poly-unregularized.png)</code>]</strong></p>
+</blockquote>
+<p>Applying <img src="https://latex.codecogs.com/png.latex?%5Cell_2">-regularization (Ridge Regression) penalizes large polynomial coefficients, producing a smooth curve that captures the underlying trend without overfitting the noise.</p>
+<blockquote class="blockquote">
+<p><strong>[Insert Regularized Polynomial Fit Image Here: <code>![Regularized polynomial regression](poly-regularized.png)</code>]</strong></p>
+</blockquote>
+<hr>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>In this post, we bridged the algebraic and Bayesian interpretations of regularization in linear regression. What begins algebraically as a numerical safeguard to invert a rank-deficient matrix <img src="https://latex.codecogs.com/png.latex?%5Cmathbf%7BX%7D%5ET%5Cmathbf%7BX%7D"> turns out to be mathematically equivalent to Maximum A Posteriori (MAP) estimation under a Gaussian prior. Recognizing this equivalence not only clarifies how hyperparameters like <img src="https://latex.codecogs.com/png.latex?%5Clambda"> balance data noise against prior certainty, but also unlocks sequential online learning and principled defenses against overfitting.</p>
+
+
+</section>
+
+ ]]></description>
+  <category>machine-learning</category>
+  <category>mathematics</category>
+  <category>bayesian-inference</category>
+  <category>regularization</category>
+  <guid>https://santgiit.github.io/posts/regularization-bayesian-perspective/</guid>
+  <pubDate>Mon, 28 Dec 2026 18:30:00 GMT</pubDate>
+</item>
 </channel>
 </rss>
