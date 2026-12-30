@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title description">
+  <title id="title">A hiker walking downhill toward a village</title>
+  <desc id="description">A lone hiker walks down a green hillside toward a small village. A speech bubble reads: the grad seems going up-hill, let me move opposite, downhill, before sun sets.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop offset="0" stop-color="#f5e8d5"/>
+      <stop offset="1" stop-color="#e5edf0"/>
+    </linearGradient>
+    <linearGradient id="hillside" x2=".8" y2="1">
+      <stop offset="0" stop-color="#9fb590"/>
+      <stop offset="1" stop-color="#66866f"/>
+    </linearGradient>
+    <filter id="soft-shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="5"/>
+      <feOffset dy="5"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".18"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="700" rx="28" fill="url(#sky)"/>
+  <circle cx="1000" cy="132" r="62" fill="#f4cf8d" opacity=".72"/>
+  <path d="M0 305 166 139l91 91 135-152 197 227 117-119 180 196 105-130 209 157v160H0Z" fill="#9daeb0" opacity=".43"/>
+  <path d="m0 346 186-154 128 132 147-112 188 176 132-126 153 145 133-104 133 91v150H0Z" fill="#879e9d" opacity=".48"/>
+  <path d="M0 393c150-63 274-69 397-24 153 56 217 136 354 145 172 12 282-78 449-35v221H0Z" fill="#c5d2c3"/>
+  <path d="M0 170c184 9 337 56 445 153 84 76 168 156 310 199 150 45 291 35 445 20v158H0Z" fill="url(#hillside)"/>
+
+  <path d="M500 214 545 294 592 214Z" fill="#fffdf8" stroke="#45525a" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="260" y="60" width="560" height="165" rx="22" fill="#fffdf8" stroke="#45525a" stroke-width="3"/>
+  <text x="292" y="105" fill="#334149" font-family="system-ui, sans-serif" font-size="23">
+    <tspan x="292" dy="0">the grad seems going up-hill,</tspan>
+    <tspan x="292" dy="34">let me move opposite, downhill,</tspan>
+    <tspan x="292" dy="34">before sun sets.</tspan>
+  </text>
+
+  <path d="M907 563c43 2 89 0 149-10 46-8 90-21 144-19v166H830c28-54 38-93 77-137Z" fill="#75957b"/>
+
+  <g opacity=".72" fill="#f8f1e4">
+    <path d="M88 111c18-22 50-22 68-2 20-12 47 2 48 25H73c0-10 6-18 15-23Z"/>
+    <path d="M686 111c13-16 36-15 49-2 15-9 35 2 36 18H675c0-7 4-13 11-16Z"/>
+  </g>
+
+  <g fill="#597b67" opacity=".84">
+    <path d="M781 530q28-61 56 0v34h-56Z"/>
+    <path d="M780 514h58l-29-42Z"/>
+    <path d="M1141 533q29-66 58 0v36h-58Z"/>
+    <path d="M1138 515h64l-32-47Z"/>
+  </g>
+
+  <g filter="url(#soft-shadow)">
+    <g>
+      <path d="M821 547v-55l42-34 45 34v60h-87Z" fill="#f3dfbd"/>
+      <path d="m812 496 51-42 54 42-8 9-46-35-44 35Z" fill="#a85f4e"/>
+      <path d="M855 514h20v37h-20Z" fill="#976f57"/>
+      <path d="M832 507h14v14h-14ZM882 507h14v14h-14Z" fill="#7f9da0"/>
+    </g>
+    <g>
+      <path d="M913 565v-68l52-40 53 40v66h-105Z" fill="#f5ead7"/>
+      <path d="m902 500 63-49 64 49-8 10-56-42-55 42Z" fill="#b9755d"/>
+      <path d="M953 518h24v47h-24Z" fill="#95745c"/>
+      <path d="M924 510h16v16h-16ZM992 510h16v16h-16Z" fill="#809da0"/>
+    </g>
+    <g>
+      <path d="M1036 551v-52l39-31 43 31v51h-82Z" fill="#f0d6ad"/>
+      <path d="m1027 502 49-40 52 40-8 9-44-33-42 33Z" fill="#a95f4e"/>
+      <path d="M1067 515h20v36h-20Z" fill="#8e6b56"/>
+      <path d="M1044 510h13v13h-13ZM1099 510h13v13h-13Z" fill="#809da0"/>
+    </g>
+    <g>
+      <path d="M1112 578v-57l40-32 47 32v55h-87Z" fill="#f6ead6"/>
+      <path d="m1103 524 50-42 56 42-8 9-48-36-43 36Z" fill="#b9755d"/>
+      <path d="M1145 540h20v38h-20Z" fill="#95745c"/>
+      <path d="M1121 533h14v14h-14ZM1178 533h14v14h-14Z" fill="#809da0"/>
+    </g>
+  </g>
+
+  <g fill="#52765f">
+    <circle cx="797" cy="547" r="12"/><circle cx="800" cy="528" r="10"/><circle cx="786" cy="535" r="9"/>
+    <circle cx="1089" cy="559" r="13"/><circle cx="1092" cy="537" r="10"/><circle cx="1077" cy="545" r="9"/>
+  </g>
+  <g fill="#e6c77e">
+    <circle cx="824" cy="573" r="5"/><circle cx="841" cy="579" r="4"/><circle cx="866" cy="576" r="5"/>
+    <circle cx="977" cy="578" r="5"/><circle cx="1012" cy="579" r="4"/><circle cx="1056" cy="578" r="5"/>
+  </g>
+
+  <ellipse cx="535" cy="415" rx="34" ry="8" fill="#435c4d" opacity=".2"/>
+  <g stroke="#243b3c" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m573 372 31 64" fill="none" stroke="#594d3e" stroke-width="5"/>
+    <path d="m600 427 7 13" fill="none" stroke="#594d3e" stroke-width="4"/>
+    <path d="m515 377-18 24 11 8" fill="none" stroke-width="9"/>
+    <path d="m538 378 17 19 16-4" fill="none" stroke-width="9"/>
+    <path d="m520 352 27-2 15 32-27 12-22-19Z" fill="#356d70" stroke-width="3"/>
+    <path d="m519 354-16 4 4 26 18 2 6-24Z" fill="#b9784b" stroke-width="3"/>
+    <path d="m538 381-20 15-12 8" fill="none" stroke-width="10"/>
+    <path d="m540 381 14 17 18-4" fill="none" stroke-width="10"/>
+    <path d="m504 404-10 3m67-13 9-2" fill="none" stroke-width="5"/>
+  </g>
+  <path d="M522 351q11-12 24 0" fill="none" stroke="#d8b18d" stroke-width="13" stroke-linecap="round"/>
+  <circle cx="535" cy="331" r="16" fill="#d9aa83"/>
+  <path d="M520 329q1-20 19-18 13 2 13 16l-6-4-3-8q-8 9-22 9Z" fill="#344348"/>
+  <path d="m543 330 6 2" stroke="#384347" stroke-width="2" stroke-linecap="round"/>
+  <path d="m516 344 18 6" stroke="#b9794b" stroke-width="3" stroke-linecap="round"/>
+
+  <g fill="#e6c77e">
+    <path d="M66 594q12-38 24 0 11-30 20 0h-48Z"/>
+    <path d="M187 655q10-30 20 0 10-27 18 0h-43Z"/>
+    <path d="M701 634q12-33 23 0 10-25 18 0h-47Z"/>
+    <path d="M742 597q9-28 18 0 9-22 17 0h-36Z"/>
+  </g>
+  <g fill="none" stroke="#f5eee0" stroke-width="2" opacity=".45">
+    <path d="M34 672c190-30 303-20 433 1"/>
+    <path d="M55 686c140-21 244-20 335-9"/>
+  </g>
+</svg>

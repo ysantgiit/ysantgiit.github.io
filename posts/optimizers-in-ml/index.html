@@ -8,6 +8,7 @@
 
 <meta name="author" content="Santosh Yadav">
 <meta name="dcterms.date" content="2026-12-29">
+<meta name="description" content="Learning is all about updating the model weights given some training data and a learning method. In this, we revisit common learning methods, the intuition and math behind those.">
 
 <title>Optimizers in Machine Learning – Santosh Yadav</title>
 <style>
@@ -332,7 +333,12 @@ window.Quarto = {
   <div class="quarto-title-banner page-columns page-full">
     <div class="quarto-title column-body">
       <h1 class="title">Optimizers in Machine Learning</h1>
-                                <div class="quarto-categories">
+                  <div>
+        <div class="description">
+          Learning is all about updating the model weights given some training data and a learning method. In this, we revisit common learning methods, the intuition and math behind those.
+        </div>
+      </div>
+                          <div class="quarto-categories">
                 <div class="quarto-category">Model Training</div>
                 <div class="quarto-category">Weight Learning</div>
               </div>
@@ -370,10 +376,11 @@ window.Quarto = {
   <ul>
   <li><a href="#foundational-gradient-descent-algorithms" id="toc-foundational-gradient-descent-algorithms" class="nav-link active" data-scroll-target="#foundational-gradient-descent-algorithms">1. Foundational Gradient Descent Algorithms</a>
   <ul class="collapse">
-  <li><a href="#mathematical-foundations" id="toc-mathematical-foundations" class="nav-link" data-scroll-target="#mathematical-foundations">Mathematical Foundations</a></li>
-  <li><a href="#batch-gradient-descent-bgd" id="toc-batch-gradient-descent-bgd" class="nav-link" data-scroll-target="#batch-gradient-descent-bgd">1.1 Batch Gradient Descent (BGD)</a></li>
-  <li><a href="#stochastic-gradient-descent-sgd" id="toc-stochastic-gradient-descent-sgd" class="nav-link" data-scroll-target="#stochastic-gradient-descent-sgd">1.2 Stochastic Gradient Descent (SGD)</a></li>
-  <li><a href="#mini-batch-gradient-descent-mbgd" id="toc-mini-batch-gradient-descent-mbgd" class="nav-link" data-scroll-target="#mini-batch-gradient-descent-mbgd">1.3 Mini-Batch Gradient Descent (MBGD)</a></li>
+  <li><a href="#why-do-we-first-need-a-gradient" id="toc-why-do-we-first-need-a-gradient" class="nav-link" data-scroll-target="#why-do-we-first-need-a-gradient">1.1 Why Do We First Need a Gradient?</a></li>
+  <li><a href="#how-a-taylor-expansion-produces-the-gradient-step" id="toc-how-a-taylor-expansion-produces-the-gradient-step" class="nav-link" data-scroll-target="#how-a-taylor-expansion-produces-the-gradient-step">1.2 How a Taylor Expansion Produces the Gradient Step</a></li>
+  <li><a href="#batch-gradient-descent-bgd" id="toc-batch-gradient-descent-bgd" class="nav-link" data-scroll-target="#batch-gradient-descent-bgd">1.3 Batch Gradient Descent (BGD)</a></li>
+  <li><a href="#stochastic-gradient-descent-sgd" id="toc-stochastic-gradient-descent-sgd" class="nav-link" data-scroll-target="#stochastic-gradient-descent-sgd">1.4 Stochastic Gradient Descent (SGD)</a></li>
+  <li><a href="#mini-batch-gradient-descent-mbgd" id="toc-mini-batch-gradient-descent-mbgd" class="nav-link" data-scroll-target="#mini-batch-gradient-descent-mbgd">1.5 Mini-Batch Gradient Descent (MBGD)</a></li>
   <li><a href="#summary-gradient-descent-variants" id="toc-summary-gradient-descent-variants" class="nav-link" data-scroll-target="#summary-gradient-descent-variants">Summary: Gradient Descent Variants</a></li>
   <li><a href="#limitation-pathological-curvature" id="toc-limitation-pathological-curvature" class="nav-link" data-scroll-target="#limitation-pathological-curvature">Limitation: Pathological Curvature</a></li>
   </ul></li>
@@ -415,112 +422,153 @@ window.Quarto = {
 
 
 
+<p>Every training run is a search problem. A neural network begins with imperfect parameters, evaluates how wrong it is on examples, and asks how to change those parameters so that the next evaluation is better. The optimizer is the strategy used to answer that question.</p>
+<p>This article follows that strategy as it evolves. We begin with ordinary gradient descent, then add momentum to use earlier steps, adaptive scaling to accommodate different parameter coordinates, and modern hybrids used for large models. After reading, you should be able to:</p>
+<ul>
+<li>explain an optimizer in terms of gradient information, memory, and learning-rate scale;</li>
+<li>choose between full-batch, stochastic, and mini-batch updates;</li>
+<li>recognize when curvature makes an optimizer oscillate or stall;</li>
+<li>read an update rule and relate every term to a practical effect; and</li>
+<li>understand why momentum, Adam, and AdamW behave differently.</li>
+</ul>
+<p>The formulas are part of the story rather than an isolated appendix: each one answers a limitation introduced by the method before it.</p>
 <p><span class="math display">\[
 \newcommand{\argmin}{\operatorname*{arg\,min}}
 \]</span></p>
 <section id="foundational-gradient-descent-algorithms" class="level2">
 <h2 class="anchored" data-anchor-id="foundational-gradient-descent-algorithms">1. Foundational Gradient Descent Algorithms</h2>
-<p>Update algorithms (optimizers) adjust model parameters to minimize a loss function. They differ mainly by how much data is used per update:</p>
+<p>Imagine standing on a fog-covered hillside. The ground gives no map, but by feeling the slope in every direction you can decide where to place the next step. In optimization, the hillside is a loss function and the slope is its gradient.</p>
+<div class="downhill-walk-figure">
+<p><img src="downhill-village-illustration.svg" class="downhill-walk-image img-fluid" alt="A hiker walks downhill toward a village. A speech bubble reads: &quot;the grad seems going up-hill, let me move opposite, downhill, before sun sets.&quot;"></p>
+</div>
+<p>We seek parameters <span class="math inline">\(\theta\)</span> that reduce the training loss. The important design choice is how much of the training data we inspect before taking one step:</p>
 <ul>
-<li><strong>Batch Gradient Descent (BGD):</strong> Uses the entire dataset per update; stable but costly.</li>
-<li><strong>Stochastic Gradient Descent (SGD):</strong> Updates per single example; noisy but fast.</li>
-<li><strong>Mini-Batch Gradient Descent:</strong> Updates per small batch; balances efficiency and stability.</li>
+<li><strong>Batch Gradient Descent (BGD):</strong> Feel the complete terrain before moving. The direction is reliable but expensive.</li>
+<li><strong>Stochastic Gradient Descent (SGD):</strong> Feel the terrain at one random example. The direction is cheap but noisy.</li>
+<li><strong>Mini-Batch Gradient Descent:</strong> Inspect a small group of examples. It provides a useful compromise between reliability and cost.</li>
 </ul>
-<section id="mathematical-foundations" class="level3">
-<h3 class="anchored" data-anchor-id="mathematical-foundations">Mathematical Foundations</h3>
-<p>Given dataset <span class="math inline">\(\mathcal{D} = \{(x^{(1)}, y^{(1)}), \dots, (x^{(N)}, y^{(N)})\}\)</span> with <span class="math inline">\(N\)</span> samples, find parameters <span class="math inline">\(\theta^* \in \mathbb{R}^d\)</span> minimizing empirical risk:</p>
+<section id="why-do-we-first-need-a-gradient" class="level3">
+<h3 class="anchored" data-anchor-id="why-do-we-first-need-a-gradient">1.1 Why Do We First Need a Gradient?</h3>
+<p>Suppose a model has parameters <span class="math inline">\(\theta\)</span> and a training set <span class="math inline">\(\mathcal{D} = \{(x^{(1)}, y^{(1)}), \dots, (x^{(N)}, y^{(N)})\}\)</span>. For example <span class="math inline">\(i\)</span>, <span class="math inline">\(J_i(\theta)\)</span> measures how badly the model performs. The empirical training objective averages those losses:</p>
 <p><span class="math display">\[
-J(\theta) = \frac{1}{N} \sum_{i=1}^N L\big(f(x^{(i)}; \theta), y^{(i)}\big) = \frac{1}{N} \sum_{i=1}^N J_i(\theta)
+J(\theta)
+= \frac{1}{N} \sum_{i=1}^N J_i(\theta)
+= \frac{1}{N} \sum_{i=1}^N L\big(f(x^{(i)}; \theta), y^{(i)}\big).
 \]</span></p>
-<p>where</p>
-<ul>
-<li><span class="math inline">\(\theta \in \mathbb{R}^d\)</span> are trainable parameters,</li>
-<li><span class="math inline">\(J_i(\theta)\)</span> is loss on sample <span class="math inline">\(i\)</span>,</li>
-<li><span class="math inline">\(\nabla_\theta J(\theta) = \left[\frac{\partial J}{\partial \theta_1}, \dots, \frac{\partial J}{\partial \theta_d}\right]^T\)</span> is the gradient.</li>
-</ul>
-<section id="intuition-via-first-order-taylor-expansion" class="level4">
-<h4 class="anchored" data-anchor-id="intuition-via-first-order-taylor-expansion">Intuition via First-Order Taylor Expansion</h4>
-<p>For small step <span class="math inline">\(\Delta \theta\)</span> from <span class="math inline">\(\theta_t\)</span>:</p>
+<p>Here <span class="math inline">\(\theta \in \mathbb{R}^d\)</span> is the parameter vector and <span class="math inline">\(\nabla_\theta J(\theta)\)</span> is the vector of partial derivatives:</p>
 <p><span class="math display">\[
-J(\theta_t + \Delta \theta) \approx J(\theta_t) + \nabla_\theta J(\theta_t)^T \Delta \theta
+\nabla_\theta J(\theta)
+=
+\left[
+\frac{\partial J}{\partial \theta_1},
+\frac{\partial J}{\partial \theta_2},
+\ldots,
+\frac{\partial J}{\partial \theta_d}
+\right]^T.
 \]</span></p>
-<p>To reduce <span class="math inline">\(J\)</span>, choose <span class="math inline">\(\Delta \theta\)</span> so that <span class="math inline">\(\nabla_\theta J(\theta_t)^T \Delta \theta &lt; 0\)</span>. The optimal descent step is</p>
-<p><span class="math display">\[
-\Delta \theta = -\eta \nabla_\theta J(\theta_t)
-\]</span></p>
-<p>with learning rate <span class="math inline">\(\eta &gt; 0\)</span>, yielding update</p>
-<p><span class="math display">\[
-\theta_{t+1} = \theta_t - \eta \nabla_\theta J(\theta_t)
-\]</span></p>
-<hr>
+<p>The gradient points toward locally increasing loss. It therefore gives us the natural direction to reverse.</p>
+<div class="gradient-intuition-figure">
+<p><img src="gradient-direction.svg" class="gradient-intuition-plot img-fluid" alt="A point on a bowl-shaped loss curve; the gradient arrow points uphill and its negative points downhill toward the minimum."></p>
+</div>
 </section>
+<section id="how-a-taylor-expansion-produces-the-gradient-step" class="level3">
+<h3 class="anchored" data-anchor-id="how-a-taylor-expansion-produces-the-gradient-step">1.2 How a Taylor Expansion Produces the Gradient Step</h3>
+<p>A Taylor expansion predicts a function near a known point. In one dimension, <span class="math inline">\(J(\theta+\Delta)\approx J(\theta)+J'(\theta)\Delta+\tfrac12J''(\theta)\Delta^2+\cdots\)</span>. In several dimensions, the first-order approximation around <span class="math inline">\(\theta_t\)</span> is</p>
+<p><span class="math display">\[
+J(\theta_t+\Delta\theta)
+\approx
+J(\theta_t)+\nabla_\theta J(\theta_t)^T\Delta\theta.
+\]</span></p>
+<p>The term <span class="math inline">\(\nabla J^T\Delta\theta\)</span> is the predicted change in loss for a proposed step <span class="math inline">\(\Delta\theta\)</span>. To make it decrease, we need <span class="math inline">\(\nabla J^T\Delta\theta&lt;0\)</span>. For <span class="math inline">\(\Delta\theta=-\eta\nabla J\)</span>, this change is</p>
+<p><span class="math display">\[
+\nabla J^T(-\eta\nabla J)
+=-\eta\|\nabla J\|^2&lt;0,
+\]</span></p>
+<p>which is negative whenever <span class="math inline">\(\eta&gt;0\)</span> and the gradient is nonzero. The learning rate <span class="math inline">\(\eta\)</span> controls how far we trust this local approximation. A small step is conservative, while a large step may jump beyond the region where the approximation is valid:</p>
+<p><span class="math display">\[
+\theta_{t+1}=\theta_t-\eta\nabla_\theta J(\theta_t).
+\]</span></p>
 </section>
 <section id="batch-gradient-descent-bgd" class="level3">
-<h3 class="anchored" data-anchor-id="batch-gradient-descent-bgd">1.1 Batch Gradient Descent (BGD)</h3>
-<p>Update:</p>
+<h3 class="anchored" data-anchor-id="batch-gradient-descent-bgd">1.3 Batch Gradient Descent (BGD)</h3>
+<p>Batch gradient descent evaluates every example before constructing the update:</p>
 <p><span class="math display">\[
-\theta_{t+1} = \theta_t - \frac{\eta}{N} \sum_{i=1}^N \nabla_\theta J_i(\theta_t)
+\theta_{t+1}=\theta_t-\frac{\eta}{N}\sum_{i=1}^N\nabla_\theta J_i(\theta_t).
 \]</span></p>
-<p>Properties:</p>
-<ul>
-<li>Zero gradient variance (exact gradient).</li>
-<li>Convergence:
-<ul>
-<li>Sublinear <span class="math inline">\(\mathcal{O}(1/k)\)</span> for convex, <span class="math inline">\(L\)</span>-smooth functions.</li>
-<li>Linear for <span class="math inline">\(\mu\)</span>-strongly convex:</li>
-</ul></li>
-</ul>
+<p>The average gives the exact gradient of the empirical loss at the current parameters, so the direction is reliable. The cost is that we cannot move until all <span class="math inline">\(N\)</span> gradients have been computed.</p>
+<p><strong>Convexity and smoothness.</strong> A function is <em>convex</em> if a line segment between any two points on its graph lies on or above the graph: <span class="math inline">\(J(\lambda\theta_a+(1-\lambda)\theta_b)\leq\lambda J(\theta_a)+(1-\lambda)J(\theta_b)\)</span>. Intuitively, it has no separate low valley that can be mistaken for the global one. An <span class="math inline">\(L\)</span>-<em>smooth</em> function has gradients that cannot change faster than <span class="math inline">\(L\)</span>: <span class="math inline">\(\|\nabla J(u)-\nabla J(v)\|\leq L\|u-v\|\)</span>. For an <span class="math inline">\(L\)</span>-smooth convex function, choosing <span class="math inline">\(\eta\leq1/L\)</span> prevents a full-batch step from repeatedly overshooting.</p>
+<p>For this broad class, gradient descent has an <span class="math inline">\(\mathcal{O}(1/k)\)</span> loss-gap bound. This means that, after <span class="math inline">\(k\)</span> steps, the bound can guarantee only a quantity on the order of <span class="math inline">\(1/k\)</span>, not a geometric shrink in every step.</p>
+<p>A <em><span class="math inline">\(\mu\)</span>-strongly convex</em> function additionally curves upward around its minimum:</p>
 <p><span class="math display">\[
-J(\theta_k) - J(\theta^*) \le \left(1 - \frac{\mu}{L}\right)^k \big(J(\theta_0) - J(\theta^*)\big)
+J(v)\geq J(u)+\nabla J(u)^T(v-u)+\frac{\mu}{2}\|v-u\|^2,
+\qquad \mu&gt;0.
 \]</span></p>
-<p>where condition number <span class="math inline">\(\kappa = \frac{L}{\mu}\)</span>.</p>
-<ul>
-<li>Computational cost: <span class="math inline">\(\mathcal{O}(N \cdot d)\)</span> per update; impractical for large <span class="math inline">\(N\)</span>.</li>
-</ul>
+<p>The strong-convexity term acts like a quadratic bowl and gives a linear contraction. Near a minimum,</p>
+<p><span class="math display">\[
+\|\theta_{k+1}-\theta^*\|^2
+\leq
+\left(1-\frac{\mu}{L}\right)\|\theta_k-\theta^*\|^2.
+\]</span></p>
+<p>Applying this inequality repeatedly for <span class="math inline">\(k\)</span> steps gives</p>
+<p><span class="math display">\[
+\|\theta_k-\theta^*\|^2
+\leq
+\left(1-\frac{\mu}{L}\right)^k\|\theta_0-\theta^*\|^2.
+\]</span></p>
+<p>With suitable smoothness assumptions, the same contraction gives</p>
+<p><span class="math display">\[
+J(\theta_k)-J(\theta^*)
+\leq
+\left(1-\frac{\mu}{L}\right)^k
+\big(J(\theta_0)-J(\theta^*)\big).
+\]</span></p>
+<p>The condition number <span class="math inline">\(\kappa=L/\mu\)</span> describes the shape of the bowl. A small <span class="math inline">\(\kappa\)</span> is nearly circular and easy to traverse; a large <span class="math inline">\(\kappa\)</span> is narrow in one direction and flat in another.</p>
+<p><strong>Where the cost comes from.</strong> Each of the <span class="math inline">\(N\)</span> examples contributes <span class="math inline">\(d\)</span> derivatives, so constructing one batch gradient costs <span class="math inline">\(\mathcal{O}(Nd)\)</span>. With <span class="math inline">\(N=10^6\)</span> and <span class="math inline">\(d=10^8\)</span>, it is impractical to repeat this calculation for one parameter update. The useful next question is whether we can spend much less work and tolerate a noisier direction.</p>
 <hr>
 </section>
 <section id="stochastic-gradient-descent-sgd" class="level3">
-<h3 class="anchored" data-anchor-id="stochastic-gradient-descent-sgd">1.2 Stochastic Gradient Descent (SGD)</h3>
-<p>At step <span class="math inline">\(t\)</span>, sample <span class="math inline">\(i_t \sim \text{Uniform}\{1,\dots,N\}\)</span>, update:</p>
+<h3 class="anchored" data-anchor-id="stochastic-gradient-descent-sgd">1.4 Stochastic Gradient Descent (SGD)</h3>
+<p>SGD removes the averaging cost by selecting one example <span class="math inline">\(i_t\)</span> uniformly at random and updating immediately:</p>
 <p><span class="math display">\[
-\theta_{t+1} = \theta_t - \eta_t \nabla_\theta J_{i_t}(\theta_t)
+\theta_{t+1}=\theta_t-\eta_t\nabla_\theta J_{i_t}(\theta_t).
 \]</span></p>
-<p>Properties:</p>
-<ul>
-<li>Unbiased gradient estimator:</li>
-</ul>
+<p>At fixed <span class="math inline">\(\theta_t\)</span>, the random choice creates a random gradient. It remains an unbiased estimator:</p>
 <p><span class="math display">\[
-\mathbb{E}_{i_t}[\nabla_\theta J_{i_t}(\theta_t)] = \nabla_\theta J(\theta_t)
+\mathbb{E}_{i_t}[\nabla_\theta J_{i_t}(\theta_t)]
+=
+\frac1N\sum_i\nabla_\theta J_i(\theta_t)
+=
+\nabla_\theta J(\theta_t).
 \]</span></p>
-<ul>
-<li>High variance causes oscillations around <span class="math inline">\(\theta^*\)</span> if <span class="math inline">\(\eta\)</span> fixed.</li>
-<li>Converges almost surely if learning rates satisfy Robbins-Monro:</li>
-</ul>
+<p>“Unbiased” means that the gradient estimates have the correct average, not that one estimate is correct. If the per-example gradient errors vary around that average with covariance <span class="math inline">\(\Sigma\)</span>, then</p>
 <p><span class="math display">\[
-\sum_{t=1}^\infty \eta_t = \infty, \quad \sum_{t=1}^\infty \eta_t^2 &lt; \infty
+\operatorname{Cov}(g_{i_t})=\Sigma.
 \]</span></p>
-<ul>
-<li>Gradient noise helps escape saddle points and sharp minima.</li>
-</ul>
-<hr>
+<p>That noise remains in the parameter update. A fixed step size therefore produces a noisy walk near the minimum rather than an exact arrival. It is like trying to aim from a vibrating hand: the average direction is useful, but the last few steps keep changing.</p>
+<p>Robbins-Monro schedules reduce this noise gradually. They require</p>
+<p><span class="math display">\[
+\sum_{t=1}^{\infty}\eta_t=\infty,
+\qquad
+\sum_{t=1}^{\infty}\eta_t^2&lt;\infty.
+\]</span></p>
+<p>The first condition allows enough total movement to reach the minimum. The second makes cumulative noise finite so that the step sizes eventually shrink quickly enough for convergence. SGD noise can also push a run out of a shallow or sharp region and may help escape a saddle point.</p>
 </section>
 <section id="mini-batch-gradient-descent-mbgd" class="level3">
-<h3 class="anchored" data-anchor-id="mini-batch-gradient-descent-mbgd">1.3 Mini-Batch Gradient Descent (MBGD)</h3>
-<p>For mini-batch <span class="math inline">\(\mathcal{B}_t\)</span> of size <span class="math inline">\(B\)</span>:</p>
+<h3 class="anchored" data-anchor-id="mini-batch-gradient-descent-mbgd">1.5 Mini-Batch Gradient Descent (MBGD)</h3>
+<p>A mini-batch computes <span class="math inline">\(B\)</span> per-example gradients and averages them:</p>
 <p><span class="math display">\[
-\theta_{t+1} = \theta_t - \frac{\eta}{B} \sum_{i \in \mathcal{B}_t} \nabla_\theta J_i(\theta_t)
+\theta_{t+1}
+=
+\theta_t-\frac{\eta}{B}\sum_{i\in\mathcal B_t}\nabla_\theta J_i(\theta_t).
 \]</span></p>
-<p>Properties:</p>
-<ul>
-<li>Variance reduced by factor <span class="math inline">\(B\)</span>:</li>
-</ul>
+<p>If individual gradient errors are independent and have covariance <span class="math inline">\(\Sigma\)</span>, averaging <span class="math inline">\(B\)</span> samples reduces covariance toward</p>
 <p><span class="math display">\[
-\text{Cov}\left(\frac{1}{B} \sum_{i \in \mathcal{B}_t} \nabla_\theta J_i(\theta_t)\right) = \frac{1}{B} \Sigma
+\operatorname{Cov}\left(\frac1B\sum_{i\in\mathcal B_t}g_i\right)
+=
+\frac1B\Sigma.
 \]</span></p>
-<ul>
-<li>Linear scaling: increasing batch size <span class="math inline">\(k\)</span>-fold allows <span class="math inline">\(\eta \to k \eta\)</span>.</li>
-<li>Enables hardware vectorization.</li>
-</ul>
+<p>The estimate is therefore still unbiased, but <span class="math inline">\(B\)</span> gradients provide a more stable mean than one. A batch twice as large roughly halves the variance rather than doubling it. Mini-batches tune a useful trade-off among noise, memory, and vectorization efficiency.</p>
+<p>The cost per step is <span class="math inline">\(\mathcal{O}(Bd)\)</span>. An epoch makes <span class="math inline">\(\lceil N/B\rceil\)</span> updates. With larger batches, the linear-scaling rule is often a starting point: if batch size grows by <span class="math inline">\(k\)</span>, a roughly <span class="math inline">\(k\)</span>-fold larger learning rate can keep the total gradient work per effective step comparable, although model-specific tuning remains necessary.</p>
 <hr>
 <div data-optimizer-demo="gradients">
 <p>
@@ -583,12 +631,54 @@ J(\theta_k) - J(\theta^*) \le \left(1 - \frac{\mu}{L}\right)^k \big(J(\theta_0) 
 <section id="limitation-pathological-curvature" class="level3">
 <h3 class="anchored" data-anchor-id="limitation-pathological-curvature">Limitation: Pathological Curvature</h3>
 <p>Applying scalar <span class="math inline">\(\eta\)</span> to all coordinates causes overshooting in steep directions or slow progress in flat directions. This motivates <strong>Momentum-Based Optimizers</strong>.</p>
+<p>Consider a narrow valley: the loss slopes steeply across the valley but only gently along it. A single scalar step can solve neither problem at once. If <span class="math inline">\(\eta\)</span> is large enough to move along the flat direction, it repeatedly jumps across the steep direction. If <span class="math inline">\(\eta\)</span> is small enough to avoid those crossings, progress along the valley becomes painfully slow.</p>
+<div class="optimizer-concept" aria-label="Pathological curvature illustration">
+<div class="optimizer-concept-item">
+<p><strong>Steep direction</strong></p>
+<p>Large gradients reverse often. Decreasing <span class="math inline">\(\eta\)</span> prevents overshoot.</p>
+</div>
+<div class="optimizer-concept-arrow" aria-hidden="true">
+<p>↔︎</p>
+</div>
+<div class="optimizer-concept-item">
+<p><strong>Flat direction</strong></p>
+<p>Small gradients change little. Increasing <span class="math inline">\(\eta\)</span> would help here.</p>
+</div>
+</div>
+<p>For a simple narrow bowl, let <span class="math inline">\(\theta_{\text{flat}}\)</span> point along the valley and <span class="math inline">\(\theta_{\text{steep}}\)</span> across it:</p>
+<p><span class="math display">\[
+J(\theta) = \frac{1}{2}\left(0.5\theta_{\text{flat}}^2 + 6\theta_{\text{steep}}^2\right).
+\]</span></p>
+<p>With <span class="math inline">\(g_t = \nabla_\theta J(\theta_t)\)</span>, a scalar update uses one rate in both directions, while a vector update can choose a different rate per coordinate:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\text{scalar:}\quad &amp; \theta_{t+1} = \theta_t - \eta g_t, \\
+\text{vector:}\quad &amp; \theta_{t+1} = \theta_t -
+\begin{bmatrix}
+\eta_{\text{flat}} &amp; 0 \\
+0 &amp; \eta_{\text{steep}}
+\end{bmatrix}g_t.
+\end{aligned}
+\]</span></p>
+<p>The plot compares both update paths from the same starting point. Adjust the rates to see the scalar step zig-zag across the steep direction or, when made small enough to avoid that, crawl along the flat direction. The vector rates below are an idealized curvature-aware choice; adaptive optimizers estimate coordinate-wise scales from gradient history.</p>
+<div data-optimizer-demo="curvature">
+
+</div>
+<p>The same scalar <span class="math inline">\(\eta\)</span> therefore makes the wrong decision in the two directions. Momentum retains useful directional history so that repeated small gradients accumulate along the valley while opposing gradients in a steep direction cancel.</p>
 <hr>
 </section>
 </section>
 <section id="momentum-based-optimizers" class="level2">
 <h2 class="anchored" data-anchor-id="momentum-based-optimizers">2. Momentum-Based Optimizers</h2>
 <p>Momentum accumulates gradients in a velocity vector <span class="math inline">\(v_t\)</span>, smoothing updates and accelerating convergence in ill-conditioned landscapes.</p>
+<p>The physical analogy is a heavy ball rolling on the loss surface. Gravity supplies the gradient force, which pushes the ball downhill. The ball’s velocity retains information about previous steps, so it does not instantly reverse in an alternating narrow valley. A damping force prevents it from continuing forever; <span class="math inline">\(\beta\)</span> is the memory of the velocity, while the gradient supplies a new force at each step.</p>
+<p>In this analogy:</p>
+<ul>
+<li>a larger <span class="math inline">\(\beta\)</span> gives the ball more inertia and longer memory;</li>
+<li>a larger gradient produces a stronger downhill force;</li>
+<li>damping is visible when oscillations gradually shrink; and</li>
+<li>too much momentum can carry the ball past the minimum before it turns around.</li>
+</ul>
 <p>Near local minimum <span class="math inline">\(\theta^*\)</span>, second-order Taylor expansion:</p>
 <p><span class="math display">\[
 J(\theta) \approx J(\theta^*) + \frac{1}{2} (\theta - \theta^*)^T H (\theta - \theta^*)
@@ -605,15 +695,37 @@ v_t &amp;= \beta v_{t-1} + \nabla_\theta J(\theta_{t-1}) \\
 \end{aligned}
 \]</span></p>
 <p>with momentum <span class="math inline">\(\beta \in [0,1)\)</span>, typically <span class="math inline">\(0.9\)</span>.</p>
-<p>Interpretation:</p>
+<p><strong>Heavy-ball picture.</strong> As the ball moves, the gradient is a force and <span class="math inline">\(v_t\)</span> is its velocity. At first, a <span class="math inline">\(v_t\)</span> with the wrong direction may still persist, but repeated gradients reinforce one direction and opposing gradients reduce it:</p>
+<div class="optimizer-heavy-ball" aria-label="Heavy-ball momentum diagram">
+<div class="optimizer-track">
+<pre><code>&lt;div class="optimizer-slope"&gt;&lt;/div&gt;
+&lt;div class="optimizer-ball"&gt;●&lt;/div&gt;</code></pre>
+</div>
+<div class="optimizer-legend-text">
+<pre><code>&lt;span&gt;&lt;strong&gt;1&lt;/strong&gt; Gradient pulls downhill&lt;/span&gt;
+&lt;span&gt;&lt;strong&gt;2&lt;/strong&gt; Velocity retains previous motion&lt;/span&gt;
+&lt;span&gt;&lt;strong&gt;3&lt;/strong&gt; Damping limits overshoot&lt;/span&gt;</code></pre>
+</div>
+</div>
 <p><span class="math display">\[
 v_t = \sum_{k=0}^{t-1} \beta^k \nabla_\theta J(\theta_{t-1-k})
 \]</span></p>
 <p>Amplifies step size along shallow directions by factor <span class="math inline">\(\frac{1}{1-\beta}\)</span> and damps oscillations along oscillating directions.</p>
-<p>Optimal parameters:</p>
+<p><strong>Why these optimal parameters work.</strong> Near a quadratic minimum, define <span class="math inline">\(e_t=\theta_t-\theta^*\)</span>. The quadratic gradient is <span class="math inline">\(He_t\)</span>, so the heavy-ball error recurrence is</p>
+<p><span class="math display">\[
+e_{t+1}
+=
+e_t-\eta(\beta v_t+g_t)
+\approx
+(I-\eta H)e_t+\beta(e_t-e_{t-1}).
+\]</span></p>
+<p>Along a Hessian eigenvector with eigenvalue <span class="math inline">\(\lambda\)</span>, this reduces to a scalar recurrence <span class="math inline">\(e_{t+1}=(1-\eta\lambda+\beta)e_t-\beta e_{t-1}\)</span>. We seek <span class="math inline">\(\eta\)</span> and <span class="math inline">\(\beta\)</span> that make the worst eigenvalue (largest absolute error multiplier) as small as possible between <span class="math inline">\(\mu\)</span> and <span class="math inline">\(L\)</span>. Solving the minimax problem gives</p>
+<div class="optimizer-minipage">
 <p><span class="math display">\[
 \eta^* = \frac{4}{(\sqrt{L} + \sqrt{\mu})^2}, \quad \beta^* = \left(\frac{\sqrt{L} - \sqrt{\mu}}{\sqrt{L} + \sqrt{\mu}}\right)^2 = \left(\frac{\sqrt{\kappa} - 1}{\sqrt{\kappa} + 1}\right)^2
 \]</span></p>
+</div>
+<p>The result balances the slowest direction <span class="math inline">\(\mu\)</span> against the fastest direction <span class="math inline">\(L\)</span>. When <span class="math inline">\(\kappa\)</span> is large, <span class="math inline">\(\beta^*\)</span> is close to 1 and carries motion through the flat direction, while the learning-rate choice prevents the fastest direction from growing.</p>
 <p>Convergence rate:</p>
 <p><span class="math display">\[
 \|\theta_k - \theta^*\| = \mathcal{O}\left(\left(\frac{\sqrt{\kappa} - 1}{\sqrt{\kappa} + 1}\right)^k\right)
@@ -623,7 +735,7 @@ v_t = \sum_{k=0}^{t-1} \beta^k \nabla_\theta J(\theta_{t-1-k})
 </section>
 <section id="nesterov-accelerated-gradient-nag" class="level3">
 <h3 class="anchored" data-anchor-id="nesterov-accelerated-gradient-nag">2.2 Nesterov Accelerated Gradient (NAG)</h3>
-<p>Motivation: Classical momentum uses gradient at current position, ignoring momentum’s upcoming step.</p>
+<p>Classical momentum can arrive at a valley wall with too much velocity and only then discover that the gradient points back uphill. Nesterov’s idea is to look ahead before asking for the next gradient. The method predicts the position that momentum would reach, measures the slope there, and only then combines that correction with the existing velocity.</p>
 <p>Updates:</p>
 <p><span class="math display">\[
 \begin{aligned}
@@ -701,7 +813,8 @@ J(\theta_k) - J(\theta^*) \le \frac{2L \|\theta_0 - \theta^*\|^2}{(k+1)^2} = \ma
 </section>
 <section id="adaptive-learning-rate-optimizers" class="level2">
 <h2 class="anchored" data-anchor-id="adaptive-learning-rate-optimizers">3. Adaptive Learning Rate Optimizers</h2>
-<p>Adaptive optimizers replace scalar <span class="math inline">\(\eta\)</span> with diagonal preconditioning matrix <span class="math inline">\(P_t\)</span>, assigning each parameter its own step size based on gradient history.</p>
+<p>Momentum helps a parameter coordinate keep moving in a consistent direction. It does not answer a different problem: two coordinates may have equally useful directions but very different gradient scales. A coordinate with frequent large gradients needs smaller steps; a coordinate with sparse small gradients needs larger steps.</p>
+<p>Adaptive optimizers replace scalar <span class="math inline">\(\eta\)</span> with diagonal preconditioning matrix <span class="math inline">\(P_t\)</span>, assigning each parameter its own step size based on gradient history. Think of a group of instruments playing with different volumes: each one needs a separate gain control rather than one master value.</p>
 <hr>
 <section id="mathematical-foundation-diagonal-preconditioning" class="level3">
 <h3 class="anchored" data-anchor-id="mathematical-foundation-diagonal-preconditioning">Mathematical Foundation: Diagonal Preconditioning</h3>
@@ -724,6 +837,7 @@ A_t = \text{diag}(G_t)^{1/2} + \epsilon I \implies \theta_{t+1,i} = \theta_{t,i}
 </section>
 <section id="adagrad" class="level3">
 <h3 class="anchored" data-anchor-id="adagrad">3.1 AdaGrad</h3>
+<p>AdaGrad asks one practical question: how much has each coordinate moved because of squared gradients? It gives each coordinate a learning-rate budget that is consumed over the whole run.</p>
 <p>Equations:</p>
 <p><span class="math display">\[
 \begin{aligned}
@@ -744,6 +858,7 @@ G_t &amp;= G_{t-1} + g_t \odot g_t = \sum_{\tau=1}^t g_\tau \odot g_\tau \\
 </section>
 <section id="rmsprop" class="level3">
 <h3 class="anchored" data-anchor-id="rmsprop">3.2 RMSprop</h3>
+<p>AdaGrad is excellent when early steps should be remembered, but it has no forgetting mechanism. RMSprop keeps a moving memory of squared gradients instead of an ever-growing sum. A coordinate that was once very active can calm down after its recent gradients become smaller, and a quiet coordinate can recover a larger step.</p>
 <p>With decay <span class="math inline">\(\rho \in [0,1)\)</span> (e.g., 0.9):</p>
 <p><span class="math display">\[
 \begin{aligned}
@@ -762,6 +877,7 @@ v_t &amp;= \rho v_{t-1} + (1 - \rho) (g_t \odot g_t) \\
 </section>
 <section id="adadelta" class="level3">
 <h3 class="anchored" data-anchor-id="adadelta">3.3 AdaDelta</h3>
+<p>AdaDelta asks what the parameter update itself has looked like recently, not only what the raw gradients look like. This also resolves a units problem: RMSprop divides a gradient by a gradient-sized scale, so the update does not necessarily have the same physical units as the parameter. AdaDelta compares recent parameter steps with recent gradient scales, producing a dimensionally consistent step.</p>
 <p>Addresses AdaGrad’s decay and unit inconsistency.</p>
 <p>Units:</p>
 <ul>
@@ -857,11 +973,12 @@ E[\Delta \theta^2]_t &amp;= \rho E[\Delta \theta^2]_{t-1} + (1 - \rho)(\Delta \t
 </section>
 <section id="hybrid-modern-deep-learning-optimizers" class="level2">
 <h2 class="anchored" data-anchor-id="hybrid-modern-deep-learning-optimizers">4. Hybrid / Modern Deep Learning Optimizers</h2>
-<p>Combine momentum with adaptive per-parameter scaling, correcting biases and improving convergence.</p>
+<p>The next design step combines two ideas that solve different problems. Momentum smooths the direction of travel; adaptive scaling adjusts how far we move in each parameter direction. Modern methods also need to handle the fact that their first estimates begin at zero, and that weight decay has a slightly different meaning from ordinary gradient regularization.</p>
 <hr>
 <section id="adam" class="level3">
 <h3 class="anchored" data-anchor-id="adam">4.1 Adam</h3>
 <p>Kingma and Ba (2015).</p>
+<p>Adam’s first moment <span class="math inline">\(m_t\)</span> estimates the typical direction, while its second moment <span class="math inline">\(v_t\)</span> estimates the typical squared magnitude. Their ratio is a signal-to-scale rule: a coordinate receives a large update if its recent gradient direction is consistent and not excessively noisy.</p>
 <p>Equations:</p>
 <p><span class="math display">\[
 \begin{aligned}
@@ -878,6 +995,7 @@ v_t &amp;= \beta_2 v_{t-1} + (1 - \beta_2) (g_t \odot g_t) \\
 <h3 class="anchored" data-anchor-id="adamw">4.2 AdamW</h3>
 <p>Loshchilov and Hutter (2019).</p>
 <p>Problem: Adam couples weight decay with adaptive scaling, causing inconsistent regularization.</p>
+<p>AdamW treats weight decay as a direct pull toward zero. This is analogous to friction acting on the parameters themselves: it does not enter through the varying gradient scale and therefore remains stable across coordinates.</p>
 <p>Update:</p>
 <p><span class="math display">\[
 \theta_t = (1 - \eta \lambda) \theta_{t-1} - \eta \frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon}
@@ -893,11 +1011,13 @@ v_t &amp;= \beta_2 v_{t-1} + (1 - \beta_2) (g_t \odot g_t) \\
 \theta_t = \theta_{t-1} - \frac{\eta}{\sqrt{\hat{v}_t} + \epsilon} \left( \beta_1 \hat{m}_t + \frac{1 - \beta_1}{1 - \beta_1^t} g_t \right)
 \]</span></p>
 <p>Incorporates Nesterov look-ahead into Adam.</p>
+<p>Nadam adds the same anticipatory correction to Adam’s first-moment estimate: it tries to reduce momentum overshoot rather than waiting for the new gradient to reveal that a wall has been crossed.</p>
 <hr>
 </section>
 <section id="radam" class="level3">
 <h3 class="anchored" data-anchor-id="radam">4.4 RAdam</h3>
 <p>Liu et al.&nbsp;(2020).</p>
+<p>At the start of training, Adam’s second-moment estimate is sparse and highly biased. RAdam asks whether enough samples have accumulated to trust adaptive scaling. When variance is not reliable, it behaves like a simpler momentum update; after the estimate becomes trustworthy, it gradually restores the adaptive step.</p>
 <p>Addresses Adam’s early training instability from infinite variance of adaptive rates.</p>
 <p>Define:</p>
 <p><span class="math display">\[
@@ -918,6 +1038,7 @@ r_t &amp;= \sqrt{ \frac{(\rho_t - 4)(\rho_t - 2) \rho_\infty}{(\rho_\infty - 4)(
 </section>
 <section id="lion-evolved-sign-momentum" class="level3">
 <h3 class="anchored" data-anchor-id="lion-evolved-sign-momentum">4.5 Lion (Evolved Sign Momentum)</h3>
+<p>Lion makes a deliberately more economical trade. Instead of storing separate first- and second-moment estimates, it keeps one momentum buffer and replaces gradient magnitude with a sign. Each coordinate receives a step of roughly fixed size in the direction of the momentum-gradient blend, trading small numerical differences for low memory and simple updates.</p>
 <p>Chen et al.&nbsp;(2023).</p>
 <p>Updates:</p>
 <p><span class="math display">\[

@@ -250,7 +250,7 @@
       ],
       render: ({ scale }) => {
         const plot = frame({
-          width: 700, height: 355, xmin: -4, xmax: 4, ymin: 0, ymax: Math.max(1.05 / (scale * Math.sqrt(2 * Math.PI)), 1.05 / scale), 
+          width: 700, height: 355, xmin: -4, xmax: 4, ymin: 0, ymax: Math.max(1.05 / (scale * Math.sqrt(2 * Math.PI)), 1.05 / scale),
           xticks: [-4, -2, 0, 2, 4], yticks: [], xlabel: "Error ξ", ylabel: "Probability density"
         });
         const gaussian = [];

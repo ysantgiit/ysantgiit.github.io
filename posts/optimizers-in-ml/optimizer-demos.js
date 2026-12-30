@@ -9,6 +9,7 @@
     grid: "#dce2e8"
   };
   let controlId = 0;
+  let plotId = 0;
 
   function frame({
     width = 720,
@@ -25,6 +26,7 @@
   }) {
     const plotWidth = width - margin.left - margin.right;
     const plotHeight = height - margin.top - margin.bottom;
+    const clipId = `optimizer-plot-clip-${++plotId}`;
     const x = value => margin.left + (value - xmin) / (xmax - xmin) * plotWidth;
     const y = value => margin.top + (ymax - value) / (ymax - ymin) * plotHeight;
     const tickLabel = value => Number(value.toFixed(1)).toString();
@@ -48,7 +50,9 @@
       height,
       x,
       y,
-      svg: content => `<svg class="optimizer-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Interactive optimizer illustration; use the controls above to change it.">${grid}${content}</svg>`
+      clipId,
+      clipped: content => `<g clip-path="url(#${clipId})">${content}</g>`,
+      svg: content => `<svg class="optimizer-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Interactive optimizer illustration; use the controls above to change it."><defs><clipPath id="${clipId}"><rect x="${margin.left}" y="${margin.top}" width="${plotWidth}" height="${plotHeight}"/></clipPath></defs>${grid}${content}</svg>`
     };
   }
 
@@ -142,14 +146,23 @@
     update();
   }
 
+  function rotatePoint90Counterclockwise([x, y]) {
+    return [-y, x];
+  }
+
   function quadraticContours(plot, xx, yy, levels) {
-    return levels.map(level => {
+    return plot.clipped([...levels].reverse().map((level, index) => {
       const points = Array.from({ length: 121 }, (_, index) => {
         const angle = 2 * Math.PI * index / 120;
-        return [Math.sqrt(2 * level / xx) * Math.cos(angle), Math.sqrt(2 * level / yy) * Math.sin(angle)];
+        return rotatePoint90Counterclockwise([
+          Math.sqrt(2 * level / xx) * Math.cos(angle),
+          Math.sqrt(2 * level / yy) * Math.sin(angle)
+        ]);
       });
-      return strokePath(points, plot.x, plot.y, colors.grid, 1.3);
-    }).join("");
+      const path = pathFrom(points, plot.x, plot.y);
+      const opacity = (0.025 + (levels.length - index - 1) * 0.009).toFixed(3);
+      return `<path class="optimizer-contour" d="${path} Z" fill="var(--optimizer-contour-fill, #1769aa)" fill-opacity="${opacity}" stroke="var(--optimizer-contour-line, #7297b2)" stroke-opacity=".62" stroke-width="1.2"/>`;
+    }).join(""));
   }
 
   const sampleNoise = [
@@ -181,34 +194,42 @@
   function gradientDemo(root) {
     mount(root, {
       title: "How much data should one update use?",
-      description: "Compare exact batch updates with noisy single-example updates and mini-batches. All three follow the same loss surface.",
+      description: "Each contour marks equal loss; tighter spacing means a steeper direction. Compare exact batch updates with noisy single-example updates and mini-batches.",
       controls: [
         { key: "batch", label: "Mini-batch size B", min: 1, max: 16, step: 1, value: 4, format: value => `${value} of 16` },
         { key: "rate", label: "Learning rate η", min: 0.05, max: 0.35, step: 0.01, value: 0.22, format: value => value.toFixed(2) }
       ],
       render: ({ batch, rate }) => {
         const plot = frame({
-          width: 720, height: 395, xmin: -4, xmax: 4, ymin: -4, ymax: 4,
+          width: 560, height: 760, xmin: -4, xmax: 4, ymin: -4, ymax: 4,
           xticks: [-4, -2, 0, 2, 4], yticks: [-4, -2, 0, 2, 4],
-          xlabel: "Parameter θ₁", ylabel: "Parameter θ₂"
+          xlabel: "−Parameter θ₂", ylabel: "Parameter θ₁",
+          margin: { left: 65, right: 55, top: 155, bottom: 58 }
         });
-        let content = quadraticContours(plot, 3, 1, [2, 5, 10, 18]);
         const batchPath = gradientPath("batch", batch, rate);
         const stochasticPath = gradientPath("sgd", batch, rate);
         const miniPath = gradientPath("mini", batch, rate);
-        content += strokePath(batchPath, plot.x, plot.y, colors.blue, 2.7);
-        content += strokePath(stochasticPath, plot.x, plot.y, colors.red, 2.1);
-        content += strokePath(miniPath, plot.x, plot.y, colors.green, 2.4);
-        content += point(plot.x(3.2), plot.y(3.2), colors.gray, 5);
+        let content = quadraticContours(plot, 3, 1, [0.5, 1, 2, 4, 8, 16]);
+        content += plot.clipped(point(plot.x(0), plot.y(0), colors.gray, 4));
+        content += plot.clipped(strokePath(batchPath.map(rotatePoint90Counterclockwise), plot.x, plot.y, colors.blue, 3));
+        content += plot.clipped(strokePath(stochasticPath.map(rotatePoint90Counterclockwise), plot.x, plot.y, colors.red, 2.2));
+        content += plot.clipped(strokePath(miniPath.map(rotatePoint90Counterclockwise), plot.x, plot.y, colors.green, 2.7));
+        for (const [path, color] of [[batchPath, colors.blue], [stochasticPath, colors.red], [miniPath, colors.green]]) {
+          const end = rotatePoint90Counterclockwise(path[path.length - 1]);
+          content += plot.clipped(point(plot.x(end[0]), plot.y(end[1]), color, 3.5));
+        }
+        const start = rotatePoint90Counterclockwise([3.2, 3.2]);
+        content += plot.clipped(point(plot.x(start[0]), plot.y(start[1]), colors.gold, 5));
         content += legend(plot, [
-          { label: "Batch GD (all 16)", color: colors.blue },
-          { label: "SGD (one example)", color: colors.red },
-          { label: `Mini-batch (B = ${batch})`, color: colors.green },
-          { label: "Shared start θ₀", color: colors.gray, kind: "dot" }
-        ], 158);
+          { label: "Batch GD", color: colors.blue },
+          { label: "SGD", color: colors.red },
+          { label: `Mini-batch B=${batch}`, color: colors.green },
+          { label: "Start", color: colors.gold, kind: "dot" },
+          { label: "Optimum", color: colors.gray, kind: "dot" }
+        ], 150);
         return {
           chart: plot.svg(content),
-          readout: `Batch GD follows the exact average gradient. SGD reacts to one example at a time; averaging B = ${batch} examples makes the mini-batch path less noisy.`
+          readout: `Batch GD follows the exact average gradient. SGD reacts to one example at a time; averaging B = ${batch} examples makes the mini-batch path less noisy. Gold marks the shared start; colored dots mark each path's final position.`
         };
       }
     });
@@ -219,7 +240,7 @@
     let theta = [3.2, 3.2];
     let velocity = [0, 0];
     const points = [theta];
-    for (let step = 0; step < 65; step++) {
+    for (let step = 0; step < 24; step++) {
       const lookAhead = method === "nag"
         ? [theta[0] - learningRate * beta * velocity[0], theta[1] - learningRate * beta * velocity[1]]
         : theta;
@@ -234,34 +255,42 @@
   function momentumDemo(root) {
     mount(root, {
       title: "Momentum smooths the route downhill",
-      description: "Compare ordinary gradient descent, classical momentum, and Nesterov's look-ahead gradient in a narrow valley.",
+      description: "Each contour marks equal loss; the narrow valley makes overshooting easy to spot. Compare ordinary gradient descent, classical momentum, and Nesterov's look-ahead gradient.",
       controls: [
         { key: "beta", label: "Momentum β", min: 0.5, max: 0.98, step: 0.01, value: 0.9, format: value => value.toFixed(2) },
         { key: "rate", label: "Learning rate η", min: 0.02, max: 0.12, step: 0.005, value: 0.07, format: value => value.toFixed(3) }
       ],
       render: ({ beta, rate }) => {
         const plot = frame({
-          width: 720, height: 395, xmin: -4, xmax: 4, ymin: -4, ymax: 4,
+          width: 560, height: 760, xmin: -4, xmax: 4, ymin: -4, ymax: 4,
           xticks: [-4, -2, 0, 2, 4], yticks: [-4, -2, 0, 2, 4],
-          xlabel: "Parameter θ₁", ylabel: "Parameter θ₂"
+          xlabel: "−Parameter θ₂", ylabel: "Parameter θ₁",
+          margin: { left: 65, right: 55, top: 155, bottom: 58 }
         });
-        let content = quadraticContours(plot, 12, 1, [3, 8, 16, 30, 50]);
         const gd = momentumPath("gd", 0, rate);
         const heavyBall = momentumPath("momentum", beta, rate);
         const nag = momentumPath("nag", beta, rate);
-        content += strokePath(gd, plot.x, plot.y, colors.gray, 2.2, "5 4");
-        content += strokePath(heavyBall, plot.x, plot.y, colors.blue, 2.6);
-        content += strokePath(nag, plot.x, plot.y, colors.purple, 2.6);
-        content += point(plot.x(3.2), plot.y(3.2), colors.gold, 5);
+        let content = quadraticContours(plot, 12, 1, [0.25, 0.5, 1, 2, 4, 8]);
+        content += plot.clipped(point(plot.x(0), plot.y(0), colors.gray, 4));
+        content += plot.clipped(strokePath(gd.map(rotatePoint90Counterclockwise), plot.x, plot.y, colors.gray, 2.2, "5 4"));
+        content += plot.clipped(strokePath(heavyBall.map(rotatePoint90Counterclockwise), plot.x, plot.y, colors.blue, 3));
+        content += plot.clipped(strokePath(nag.map(rotatePoint90Counterclockwise), plot.x, plot.y, colors.purple, 3));
+        for (const [path, color] of [[gd, colors.gray], [heavyBall, colors.blue], [nag, colors.purple]]) {
+          const end = rotatePoint90Counterclockwise(path[path.length - 1]);
+          content += plot.clipped(point(plot.x(end[0]), plot.y(end[1]), color, 3.5));
+        }
+        const start = rotatePoint90Counterclockwise([3.2, 3.2]);
+        content += plot.clipped(point(plot.x(start[0]), plot.y(start[1]), colors.gold, 5));
         content += legend(plot, [
           { label: "Gradient descent", color: colors.gray, dash: "5 4" },
           { label: "Classical momentum", color: colors.blue },
-          { label: "Nesterov look-ahead", color: colors.purple },
-          { label: "Shared start θ₀", color: colors.gold, kind: "dot" }
-        ], 166);
+          { label: "Nesterov", color: colors.purple },
+          { label: "Start", color: colors.gold, kind: "dot" },
+          { label: "Optimum", color: colors.gray, kind: "dot" }
+        ], 174);
         return {
           chart: plot.svg(content),
-          readout: `With β = ${beta.toFixed(2)}, momentum carries useful past direction forward. Nesterov evaluates the gradient at its look-ahead point, so it can brake before overshooting.`
+          readout: `With β = ${beta.toFixed(2)}, momentum carries useful past direction forward. Nesterov evaluates the gradient at its look-ahead point, so it can brake before overshooting. Gold marks the shared start; colored dots mark each path's final position.`
         };
       }
     });
@@ -323,6 +352,99 @@
         return {
           chart: plot.svg(content),
           readout: `AdaGrad's accumulated sum keeps growing; RMSprop forgets older gradients at rate ρ = ${rho.toFixed(2)}. AdaDelta scales each gradient by a running RMS of recent parameter updates.`
+        };
+      }
+    });
+  }
+
+  function curvatureDemo(root) {
+    const flatCurvature = 0.5;
+    const steepCurvature = 6;
+    const start = [-4, 3];
+    const updateCount = 8;
+
+    function trajectory(flatRate, steepRate) {
+      const points = [start];
+      let [flat, steep] = start;
+      for (let step = 0; step < updateCount; step++) {
+        flat *= 1 - flatRate * flatCurvature;
+        steep *= 1 - steepRate * steepCurvature;
+        points.push([flat, steep]);
+      }
+      return points;
+    }
+
+    function stepPath(plot, points, color, markerId) {
+      let content = "";
+      for (let index = 0; index < points.length - 1; index++) {
+        const from = points[index];
+        const to = points[index + 1];
+        content += `<line x1="${plot.x(from[0])}" y1="${plot.y(from[1])}" x2="${plot.x(to[0])}" y2="${plot.y(to[1])}" stroke="${color}" stroke-width="2.4" stroke-linecap="round" marker-end="url(#${markerId})"/>`;
+        content += `<circle cx="${plot.x(to[0])}" cy="${plot.y(to[1])}" r="2.7" fill="${color}" stroke="white" stroke-width="1"/>`;
+      }
+      return plot.clipped(content);
+    }
+
+    function factorText(factor) {
+      const description = Math.abs(factor) >= 1
+        ? "unstable; the distance grows"
+        : factor < 0
+          ? "zig-zags but shrinks"
+          : `keeps ${(factor * 100).toFixed(0)}% of the distance`;
+      return `${factor.toFixed(2)} (${description})`;
+    }
+
+    mount(root, {
+      title: "One scalar step size or a vector?",
+      description: "Equal-loss contours of J = ½(0.5 θ<sub>flat</sub>² + 6 θ<sub>steep</sub>²). Both paths start at the same point; arrows show successive updates toward the minimum.",
+      controls: [
+        { key: "rate", label: "Scalar rate η", min: 0.04, max: 0.65, step: 0.01, value: 0.30, format: value => value.toFixed(2) },
+        { key: "flatRate", label: "Vector rate η<sub>flat</sub>", min: 0.1, max: 2, step: 0.05, value: 0.8, format: value => value.toFixed(2) },
+        { key: "steepRate", label: "Vector rate η<sub>steep</sub>", min: 0.02, max: 0.31, step: 0.01, value: 0.12, format: value => value.toFixed(2) }
+      ],
+      render: ({ rate, flatRate, steepRate }) => {
+        const plot = frame({
+          width: 800, height: 440, xmin: -6, xmax: 6, ymin: -4, ymax: 4,
+          xticks: [-6, -3, 0, 3, 6], yticks: [-4, -2, 0, 2, 4],
+          xlabel: "Flat direction θ<tspan baseline-shift=\"sub\" font-size=\"10\">flat</tspan>",
+          ylabel: "Steep direction θ<tspan baseline-shift=\"sub\" font-size=\"10\">steep</tspan>",
+          margin: { left: 75, right: 212, top: 28, bottom: 60 }
+        });
+        const contourLevels = [1, 4, 9, 16, 25, 36];
+        const contours = contourLevels.slice().reverse().map(level => {
+          const points = Array.from({ length: 121 }, (_, index) => {
+            const angle = 2 * Math.PI * index / 120;
+            return [
+              Math.sqrt(2 * level / flatCurvature) * Math.cos(angle),
+              Math.sqrt(2 * level / steepCurvature) * Math.sin(angle)
+            ];
+          });
+          return `<path d="${pathFrom(points, plot.x, plot.y)}" fill="none" stroke="${colors.gray}" stroke-opacity=".42" stroke-width="1.2"/>`;
+        }).join("");
+        const scalarMarker = `${plot.clipId}-scalar`;
+        const vectorMarker = `${plot.clipId}-vector`;
+        let content = `<defs>
+          <marker id="${scalarMarker}" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 8 4 0 8Z" fill="${colors.red}"/></marker>
+          <marker id="${vectorMarker}" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 8 4 0 8Z" fill="${colors.blue}"/></marker>
+        </defs>`;
+        content += plot.clipped(contours);
+        content += stepPath(plot, trajectory(rate, rate), colors.red, scalarMarker);
+        content += stepPath(plot, trajectory(flatRate, steepRate), colors.blue, vectorMarker);
+        content += plot.clipped(point(plot.x(start[0]), plot.y(start[1]), colors.gold, 5));
+        content += plot.clipped(point(plot.x(0), plot.y(0), colors.gray, 4));
+        content += legend(plot, [
+          { label: "Scalar η (both axes)", color: colors.red },
+          { label: "Vector (η<tspan baseline-shift=\"sub\" font-size=\"9\">flat</tspan>, η<tspan baseline-shift=\"sub\" font-size=\"9\">steep</tspan>)", color: colors.blue },
+          { label: "Shared start", color: colors.gold, kind: "dot" },
+          { label: "Minimum", color: colors.gray, kind: "dot" }
+        ], 190);
+        const scalarSteepFactor = 1 - steepCurvature * rate;
+        const scalarFlatFactor = 1 - flatCurvature * rate;
+        const vectorSteepFactor = 1 - steepCurvature * steepRate;
+        const vectorFlatFactor = 1 - flatCurvature * flatRate;
+        return {
+          chart: plot.svg(content),
+          readout: `Scalar η = ${rate.toFixed(2)}: steep-axis factor ${factorText(scalarSteepFactor)}; flat-axis factor ${factorText(scalarFlatFactor)}. Vector rates (η_flat = ${flatRate.toFixed(2)}, η_steep = ${steepRate.toFixed(2)}): flat factor ${factorText(vectorFlatFactor)}; steep factor ${factorText(vectorSteepFactor)}.`
         };
       }
     });
@@ -431,6 +553,7 @@
     gradients: gradientDemo,
     momentum: momentumDemo,
     adaptive: adaptiveDemo,
+    curvature: curvatureDemo,
     modern: modernDemo
   };
   document.querySelectorAll("[data-optimizer-demo]").forEach(root => {

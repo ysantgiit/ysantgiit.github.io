@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 260" role="img" aria-labelledby="title description">
+  <title id="title">Gradient and negative gradient on a loss curve</title>
+  <desc id="description">On a bowl-shaped loss curve, the gradient at theta t points uphill toward increasing loss, while the negative gradient points downhill toward the minimum.</desc>
+  <defs>
+    <marker id="arrow-gradient" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0 0 8 4 0 8Z" fill="#1769aa"/>
+    </marker>
+    <marker id="arrow-descent" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0 0 8 4 0 8Z" fill="#23845d"/>
+    </marker>
+  </defs>
+  <rect width="420" height="260" rx="12" fill="#f8fafc"/>
+  <path d="M54 218V35M54 210H392" fill="none" stroke="#68737d" stroke-width="1.6"/>
+  <path d="M54 35l-4 9h8ZM392 210l-9-4v8Z" fill="#68737d"/>
+  <text x="18" y="36" fill="#4f5c66" font-size="13">Loss J(θ)</text>
+  <text x="381" y="235" fill="#4f5c66" font-size="14">θ</text>
+  <path d="M300 132V210" fill="none" stroke="#1769aa" stroke-width="1.4" stroke-dasharray="4 4" opacity=".55"/>
+  <path d="M82 68C116 166 169 198 220 198s104-32 138-130" fill="none" stroke="#405b6b" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="220" cy="198" r="5" fill="#bd7b16" stroke="white" stroke-width="2"/>
+  <text x="203" y="226" fill="#765313" font-size="12">minimum</text>
+  <circle cx="300" cy="132" r="5.5" fill="#1769aa" stroke="white" stroke-width="2"/>
+  <circle cx="300" cy="210" r="3.5" fill="#1769aa"/>
+  <text x="290" y="231" fill="#1769aa" font-size="12">θₜ</text>
+  <path d="M300 132 337 84" fill="none" stroke="#1769aa" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow-gradient)"/>
+  <text x="347" y="77" fill="#1769aa" font-size="13" font-weight="600">∇J</text>
+  <path d="M300 132 263 174" fill="none" stroke="#23845d" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow-descent)"/>
+  <text x="213" y="177" fill="#23845d" font-size="13" font-weight="600">−∇J</text>
+</svg>
