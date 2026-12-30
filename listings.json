@@ -1,13 +1,13 @@
 [
   {
-    "listing": "/index.html",
+    "listing": "/archive.html",
     "items": [
       "/posts/optimizers-in-ml/index.html",
       "/posts/regularization-bayesian-perspective/index.html"
     ]
   },
   {
-    "listing": "/archive.html",
+    "listing": "/index.html",
     "items": [
       "/posts/optimizers-in-ml/index.html",
       "/posts/regularization-bayesian-perspective/index.html"
