@@ -50,9 +50,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-53cadb7790b8fe697528763b110d145a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-283717afa78f3197c3aabfd583bb28fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-53cadb7790b8fe697528763b110d145a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-e1674804c0a07bdfa8e0a959660c9ce5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-c34b13b29d74dea4394be92ec157c474.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-e1674804c0a07bdfa8e0a959660c9ce5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -65,7 +65,6 @@ ul.task-list li input[type="checkbox"] {
     "/",
     "s"
   ],
-  "show-item-context": false,
   "language": {
     "search-no-results-text": "No results",
     "search-matching-documents-text": "matching documents",
@@ -111,6 +110,7 @@ window.Quarto = {
 };
 </script>
 
+<link rel="stylesheet" href="../../styles.css">
 </head>
 
 <body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -298,11 +298,21 @@ window.Quarto = {
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
-            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../archive.html"> 
+<span class="menu-text">Archive</span></a>
+  </li>  
   <li class="nav-item">
     <a class="nav-link" href="../../about.html"> 
 <span class="menu-text">About</span></a>
   </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item compact">
     <a class="nav-link" href="../../index.xml"> <i class="bi bi-rss" role="img">
 </i> 
@@ -512,6 +522,11 @@ J(\theta_k) - J(\theta^*) \le \left(1 - \frac{\mu}{L}\right)^k \big(J(\theta_0) 
 <li>Enables hardware vectorization.</li>
 </ul>
 <hr>
+<div data-optimizer-demo="gradients">
+<p>
+<strong>Interactive illustration:</strong> Compare the paths made by full-batch, single-example, and mini-batch updates on one loss surface.
+</p>
+</div>
 </section>
 <section id="summary-gradient-descent-variants" class="level3">
 <h3 class="anchored" data-anchor-id="summary-gradient-descent-variants">Summary: Gradient Descent Variants</h3>
@@ -627,6 +642,11 @@ v_t &amp;= \beta v_{t-1} + \nabla_\theta J(\theta_{t-1} - \eta \beta v_{t-1}) \\
 J(\theta_k) - J(\theta^*) \le \frac{2L \|\theta_0 - \theta^*\|^2}{(k+1)^2} = \mathcal{O}\left(\frac{1}{k^2}\right)
 \]</span></p>
 <hr>
+<div data-optimizer-demo="momentum">
+<p>
+<strong>Interactive illustration:</strong> Compare plain descent, momentum, and Nesterov’s look-ahead on a narrow loss valley.
+</p>
+</div>
 </section>
 <section id="summary-momentum-vs.-nag" class="level3">
 <h3 class="anchored" data-anchor-id="summary-momentum-vs.-nag">Summary: Momentum vs.&nbsp;NAG</h3>
@@ -767,6 +787,11 @@ E[\Delta \theta^2]_t &amp;= \rho E[\Delta \theta^2]_{t-1} + (1 - \rho)(\Delta \t
 <li>Approximates diagonal Hessian inverse.</li>
 </ul>
 <hr>
+<div data-optimizer-demo="adaptive">
+<p>
+<strong>Interactive illustration:</strong> Follow AdaGrad, RMSprop, and AdaDelta through the same stream of small and large gradients.
+</p>
+</div>
 </section>
 <section id="summary-adaptive-optimizers" class="level3">
 <h3 class="anchored" data-anchor-id="summary-adaptive-optimizers">Summary: Adaptive Optimizers</h3>
@@ -910,6 +935,11 @@ m_t &amp;= \beta_2 m_{t-1} + (1 - \beta_2) g_t
 <li>Often outperforms AdamW on large vision and language tasks.</li>
 </ul>
 <hr>
+<div data-optimizer-demo="modern">
+<p>
+<strong>Interactive illustration:</strong> Select Adam, AdamW, Nadam, RAdam, or Lion and compare its parameter path with Adam.
+</p>
+</div>
 </section>
 <section id="summary-modern-hybrid-optimizers" class="level3">
 <h3 class="anchored" data-anchor-id="summary-modern-hybrid-optimizers">Summary: Modern Hybrid Optimizers</h3>
@@ -974,6 +1004,8 @@ m_t &amp;= \beta_2 m_{t-1} + (1 - \beta_2) g_t
 <h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
 <p>This survey traced the evolution of machine learning optimizers from gradient descent through momentum methods to modern adaptive algorithms. Each addresses limitations of predecessors, improving convergence, stability, and generalization.</p>
 <p>Understanding these foundations is crucial for selecting and tuning optimizers in practical deep learning.</p>
+<link rel="stylesheet" href="optimizer-demos.css">
+<script src="optimizer-demos.js" defer=""></script>
 <hr>
 <p>[[EMBEDDED_OBJECT]]</p>
 
@@ -1516,11 +1548,15 @@ m_t &amp;= \beta_2 m_{t-1} + (1 - \beta_2) g_t
     </div>
     <div class="nav-footer-right">
       <ul class="footer-items list-unstyled">
-    <li class="nav-item compact">
-    <a class="nav-link" href="../../index.xml">
-      <i class="bi bi-rss" role="img">
-</i> 
-    </a>
+    <li class="nav-item">
+    <a class="nav-link" href="../../index.html">
+<p>Home</p>
+</a>
+  </li>  
+    <li class="nav-item">
+    <a class="nav-link" href="../../archive.html">
+<p>Archive</p>
+</a>
   </li>  
 </ul>
     </div>

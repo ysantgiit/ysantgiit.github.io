@@ -50,9 +50,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-53cadb7790b8fe697528763b110d145a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-283717afa78f3197c3aabfd583bb28fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-53cadb7790b8fe697528763b110d145a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-e1674804c0a07bdfa8e0a959660c9ce5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-c34b13b29d74dea4394be92ec157c474.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-e1674804c0a07bdfa8e0a959660c9ce5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -65,7 +65,6 @@ ul.task-list li input[type="checkbox"] {
     "/",
     "s"
   ],
-  "show-item-context": false,
   "language": {
     "search-no-results-text": "No results",
     "search-matching-documents-text": "matching documents",
@@ -111,6 +110,7 @@ window.Quarto = {
 };
 </script>
 
+<link rel="stylesheet" href="../../styles.css">
 </head>
 
 <body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -298,11 +298,21 @@ window.Quarto = {
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
-            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../archive.html"> 
+<span class="menu-text">Archive</span></a>
+  </li>  
   <li class="nav-item">
     <a class="nav-link" href="../../about.html"> 
 <span class="menu-text">About</span></a>
   </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item compact">
     <a class="nav-link" href="../../index.xml"> <i class="bi bi-rss" role="img">
 </i> 
@@ -443,9 +453,11 @@ f_{\mathbf{w}}(\mathbf{x}) = x_1 w_1 + x_2 w_2 + \dots + x_p w_p = \mathbf{x}\ma
 \widehat{\mathbf{w}}_{\text{reg}} = \underset{\mathbf{w}}{\arg\min} \; \lVert\mathbf{X}\mathbf{w} - \mathbf{y}\rVert_2^2 + \lambda\lVert\mathbf{w}\rVert_2^2
 \]</span></p>
 <p>This shows that adding <span class="math inline">\(\lambda\mathbf{I}\)</span> algebraically is equivalent to placing an <span class="math inline">\(\ell_2\)</span>-norm constraint on the coefficient vector <span class="math inline">\(\mathbf{w}\)</span>—a formulation called <strong>Ridge Regression</strong>. Geometrically, <span class="math inline">\(\lambda\)</span> controls the radius of an <span class="math inline">\(\ell_2\)</span>-norm ball centered at the origin, pulling the optimal solution inside that boundary while minimizing empirical error.</p>
-<blockquote class="blockquote">
-<p><strong>[Insert Ridge vs.&nbsp;LASSO Contour Plot Image Here: <code>![Ridge and LASSO norm balls](ridge-lasso-contours.png)</code>]</strong></p>
-</blockquote>
+<div data-interactive-demo="regularization">
+<p>
+<strong>Interactive demo:</strong> Enable JavaScript to compare Ridge and LASSO as the regularization strength changes.
+</p>
+</div>
 <p>Why do we favor the <span class="math inline">\(\ell_2\)</span>-norm? Primarily because it remains smooth and convex, yielding the clean closed-form solution above. However, we can use other norms as well. Constraining the weights with an <span class="math inline">\(\ell_1\)</span>-norm gives <strong>LASSO Regression</strong>:</p>
 <p><span class="math display">\[
 \widehat{\mathbf{w}}_{\text{reg}} = \underset{\mathbf{w}}{\arg\min} \; \lVert\mathbf{X}\mathbf{w} - \mathbf{y}\rVert_2^2 + \lambda\lVert\mathbf{w}\rVert_1
@@ -457,9 +469,11 @@ f_{\mathbf{w}}(\mathbf{x}) = x_1 w_1 + x_2 w_2 + \dots + x_p w_p = \mathbf{x}\ma
 <h2 class="anchored" data-anchor-id="regression-in-the-probabilistic-sense">Regression in the Probabilistic Sense</h2>
 <p>Having seen these algebraic techniques, a natural philosophical question arises: why should we trust a solution that deliberately deviates from the exact minimum of our empirical error? To understand the rationale, let’s examine why we chose squared error in the first place.</p>
 <p>Assume the estimation error <span class="math inline">\(\xi_i = \mathbf{x}_i\mathbf{w} - y_i\)</span> is a random variable drawn from a parametric probability density function (PDF). Ideally, this distribution should assign the highest probability to zero error (<span class="math inline">\(\xi_i = 0\)</span>) and symmetrically decaying probabilities to larger errors, whether positive or negative.</p>
-<blockquote class="blockquote">
-<p><strong>[Insert Candidate Error PDFs Image Here: <code>![Candidate error distributions](error-pdfs.png)</code>]</strong></p>
-</blockquote>
+<div data-interactive-demo="distributions">
+<p>
+<strong>Interactive demo:</strong> Enable JavaScript to compare how candidate error distributions change with their scale.
+</p>
+</div>
 <p>A one-sided distribution fails because errors can be negative, and a sharp distribution like Laplace is non-differentiable at zero. A smooth, symmetric bell curve—the <strong>univariate Gaussian (Normal) distribution</strong>—satisfies both criteria:</p>
 <p><span class="math display">\[
 p(\xi_i; 0, \sigma) = \frac{1}{\sqrt{2\pi}\sigma}\exp\left(-\frac{\xi_i^2}{2\sigma^2}\right)
@@ -524,9 +538,11 @@ p(\mathbf{w} \mid \mathbf{y}) &amp;\propto \exp\left(-\frac{1}{2\sigma^2}\lVert\
 \lambda = \frac{\sigma^2}{\sigma_w^2}
 \]</span></p>
 <p>This reveals a deep connection: the regularization strength <span class="math inline">\(\lambda\)</span> is the ratio of data noise variance (<span class="math inline">\(\sigma^2\)</span>) to prior variance (<span class="math inline">\(\sigma_w^2\)</span>). If you hold strong prior certainty that weights should be near zero, <span class="math inline">\(\sigma_w^2\)</span> is small, making <span class="math inline">\(\lambda\)</span> large and enforcing aggressive regularization. Conversely, a wide prior (large <span class="math inline">\(\sigma_w^2\)</span>) yields a small <span class="math inline">\(\lambda\)</span>, allowing the model to follow the observed data closely.</p>
-<blockquote class="blockquote">
-<p><strong>[Insert Prior vs.&nbsp;Likelihood Deflection Image Here: <code>![MAP vs MLE deflection](map-mle-deflection.png)</code>]</strong></p>
-</blockquote>
+<div data-interactive-demo="bayesian">
+<p>
+<strong>Interactive demo:</strong> Enable JavaScript to explore how the observation and prior width affect the posterior estimate.
+</p>
+</div>
 <p>Similarly, placing a <strong>Laplace prior</strong> on the weights:</p>
 <p><span class="math display">\[
 p(\mathbf{w}) = \frac{1}{(2b)^p}\exp\left(-\frac{1}{b}\lVert\mathbf{w}\rVert_1\right)
@@ -537,12 +553,11 @@ p(\mathbf{w}) = \frac{1}{(2b)^p}\exp\left(-\frac{1}{b}\lVert\mathbf{w}\rVert_1\r
 <section id="online-learning-with-bayes-theorem" class="level2">
 <h2 class="anchored" data-anchor-id="online-learning-with-bayes-theorem">Online Learning with Bayes’ Theorem</h2>
 <p>Another remarkable property of Bayesian modeling is that it naturally supports <strong>online (sequential) learning</strong>. Because <span class="math inline">\(\text{Posterior} \propto \text{Likelihood} \times \text{Prior}\)</span>, the posterior distribution computed after observing the first batch of data becomes the updated prior for the next incoming batch.</p>
-<blockquote class="blockquote">
-<p><strong>[Insert Online Learning Batch 1–5 Image Here: <code>![Online learning first five batches](online-bayes-1.png)</code>]</strong></p>
-</blockquote>
-<blockquote class="blockquote">
-<p><strong>[Insert Online Learning Subsequent Batches Image Here: <code>![Online learning subsequent batches](online-bayes-2.png)</code>]</strong></p>
-</blockquote>
+<div data-interactive-demo="online">
+<p>
+<strong>Interactive demo:</strong> Enable JavaScript to reveal data batches and compare the batch MLE with the cumulative MAP estimate.
+</p>
+</div>
 <p>As shown across sequential data batches, individual Maximum Likelihood estimates (the red peaks) fluctuate wildly from batch to batch—a classic sign of overfitting to noisy samples. By contrast, the MAP estimates (the green posterior peaks) stabilize quickly because the accumulated prior anchors the model against transient noise.</p>
 <hr>
 </section>
@@ -553,18 +568,19 @@ p(\mathbf{w}) = \frac{1}{(2b)^p}\exp\left(-\frac{1}{b}\lVert\mathbf{w}\rVert_1\r
 f_{\mathbf{w}}(x) = x w_1 + x^2 w_2 + \dots + x^p w_p
 \]</span></p>
 <p>Increasing the polynomial degree <span class="math inline">\(p\)</span> increases model flexibility, allowing the curve to pass through nearly every training point. However, unregularized high-degree polynomials oscillate wildly between points and fail to generalize.</p>
-<blockquote class="blockquote">
-<p><strong>[Insert Unregularized Polynomial Fit Image Here: <code>![Unregularized polynomial regression](poly-unregularized.png)</code>]</strong></p>
-</blockquote>
 <p>Applying <span class="math inline">\(\ell_2\)</span>-regularization (Ridge Regression) penalizes large polynomial coefficients, producing a smooth curve that captures the underlying trend without overfitting the noise.</p>
-<blockquote class="blockquote">
-<p><strong>[Insert Regularized Polynomial Fit Image Here: <code>![Regularized polynomial regression](poly-regularized.png)</code>]</strong></p>
-</blockquote>
+<div data-interactive-demo="polynomial">
+<p>
+<strong>Interactive demo:</strong> Enable JavaScript to change the polynomial degree and Ridge strength.
+</p>
+</div>
 <hr>
 </section>
 <section id="conclusion" class="level2">
 <h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
 <p>In this post, we bridged the algebraic and Bayesian interpretations of regularization in linear regression. What begins algebraically as a numerical safeguard to invert a rank-deficient matrix <span class="math inline">\(\mathbf{X}^T\mathbf{X}\)</span> turns out to be mathematically equivalent to Maximum A Posteriori (MAP) estimation under a Gaussian prior. Recognizing this equivalence not only clarifies how hyperparameters like <span class="math inline">\(\lambda\)</span> balance data noise against prior certainty, but also unlocks sequential online learning and principled defenses against overfitting.</p>
+<link rel="stylesheet" href="interactive-demos.css">
+<script src="interactive-demos.js" defer=""></script>
 
 
 </section>
@@ -1105,11 +1121,15 @@ f_{\mathbf{w}}(x) = x w_1 + x^2 w_2 + \dots + x^p w_p
     </div>
     <div class="nav-footer-right">
       <ul class="footer-items list-unstyled">
-    <li class="nav-item compact">
-    <a class="nav-link" href="../../index.xml">
-      <i class="bi bi-rss" role="img">
-</i> 
-    </a>
+    <li class="nav-item">
+    <a class="nav-link" href="../../index.html">
+<p>Home</p>
+</a>
+  </li>  
+    <li class="nav-item">
+    <a class="nav-link" href="../../archive.html">
+<p>Archive</p>
+</a>
   </li>  
 </ul>
     </div>

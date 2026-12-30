@@ -1,0 +1,128 @@
+.interactive-demo {
+  --demo-ink: var(--bs-body-color, #26323d);
+  --demo-muted: var(--bs-secondary-color, #5b6670);
+  margin: 1.5rem 0;
+  padding: 1.25rem;
+  border: 1px solid #d7dde3;
+  border-radius: 0.75rem;
+  color: var(--demo-ink);
+  background: var(--bs-body-bg, #fff);
+  box-shadow: 0 0.2rem 0.8rem rgba(30, 45, 60, 0.06);
+}
+
+.interactive-demo .demo-heading h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.2rem;
+}
+
+.interactive-demo .demo-heading p,
+.interactive-demo .demo-readout {
+  color: var(--demo-muted);
+}
+
+.interactive-demo .demo-heading p {
+  margin: 0 0 1rem;
+}
+
+.interactive-demo .demo-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.interactive-demo .demo-control {
+  display: flex;
+  flex: 1 1 12rem;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-width: 20rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.interactive-demo .demo-control span {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.interactive-demo .demo-control output {
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+
+.interactive-demo input[type="range"] {
+  width: 100%;
+  accent-color: #1769aa;
+}
+
+.interactive-demo select {
+  min-height: 2rem;
+}
+
+.interactive-demo .demo-chart {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.interactive-demo .demo-svg {
+  display: block;
+  width: 100%;
+  min-width: 34rem;
+  height: auto;
+}
+
+.interactive-demo .demo-grid {
+  stroke: var(--bs-border-color, #dce2e8);
+  stroke-width: 1;
+}
+
+.interactive-demo .demo-axis {
+  stroke: var(--demo-muted);
+  stroke-width: 1.2;
+}
+
+.interactive-demo .demo-tick {
+  fill: var(--demo-muted);
+  font-size: 12px;
+}
+
+.interactive-demo .demo-axis-label {
+  fill: var(--demo-ink);
+  font-size: 14px;
+}
+
+.interactive-demo .demo-annotation {
+  fill: var(--demo-muted);
+  font-size: 12px;
+}
+
+.interactive-demo .demo-legend-surface {
+  fill: var(--bs-body-bg, #fff);
+  fill-opacity: 0.96;
+  stroke: var(--bs-border-color, #d7dde3);
+  stroke-width: 1;
+  filter: drop-shadow(0 2px 3px rgba(20, 35, 50, 0.12));
+}
+
+.interactive-demo .demo-legend-label {
+  fill: var(--demo-ink);
+  font-size: 12px;
+}
+
+.interactive-demo .demo-readout {
+  min-height: 1.5em;
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 540px) {
+  .interactive-demo {
+    padding: 0.8rem;
+  }
+
+  .interactive-demo .demo-svg {
+    min-width: 30rem;
+  }
+}

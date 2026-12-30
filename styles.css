@@ -1,0 +1,24 @@
+/* css styles */
+/* Modern Card Styling for Homepage Grid */
+.quarto-grid-item {
+  border-radius: 12px;
+  border: 1px solid rgba(128, 128, 128, 0.2);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  overflow: hidden;
+}
+
+.quarto-grid-item:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+}
+
+.quarto-grid-item .card-img-top {
+  height: 180px;
+  object-fit: cover;
+}
+
+/* Clean Spacing Around Display Math */
+.math.display {
+  margin: 1.5em 0;
+  overflow-x: auto;
+}
